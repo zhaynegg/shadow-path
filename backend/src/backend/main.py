@@ -279,6 +279,48 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/api/ready")
+def ready(date: dt.date | None = None) -> JSONResponse:
+    """Whether this process has the files a route needs: 200 if so, 503 if not.
+
+    /api/health only says the process is up -- it answers "ok" on a server
+    with no scores at all, which then fails every route. This checks the
+    street tables and one full day of scores on disk. Existence only, the same
+    as `scores.missing`, so it stays a millisecond: whether the files match
+    the street network is what validate_runtime_assets.py proved at build time.
+
+    `date` is the day to check, normally the map's manifest date, so a map and
+    API deployed from different releases show up here. Without one it checks
+    the newest scored date on disk.
+    """
+    problems = [f"missing street table {path.name}"
+                for path in (street_tables.edges_path(CACHE_DIR, GRAPH_RADIUS),
+                             street_tables.nodes_path(CACHE_DIR, GRAPH_RADIUS),
+                             street_tables.shapes_path(CACHE_DIR, GRAPH_RADIUS))
+                if not path.exists()]
+
+    if date is None:
+        on_disk = scores.dates(CACHE_DIR, GRAPH_RADIUS)
+        date = on_disk[-1] if on_disk else None
+
+    times: list[dt.time] = []
+    if date is None:
+        problems.append("no scored dates on disk")
+    else:
+        times = daylight_times(LAT, LON, date, TZ)
+        absent = scores.missing(CACHE_DIR, GRAPH_RADIUS, date, times)
+        if absent:
+            problems.append(f"no scores for {len(absent)} of the {len(times)} stamps on {date}")
+
+    body = {
+        "status": "not ready" if problems else "ready",
+        "date": date.isoformat() if date else None,
+        "stamps": len(times),
+        "problems": problems,
+    }
+    return JSONResponse(status_code=503 if problems else 200, content=body)
+
+
 @app.get("/api/preference")
 def preference_endpoint(request: Annotated[PreferenceRequest, Query()]) -> dict:
     """A read-only explanation of the policy, available before choosing points."""

@@ -114,6 +114,27 @@ def missing(cache_dir: Path, radius: float, date: dt.date,
     return [at for at in times if not scores_path(cache_dir, radius, date, at).exists()]
 
 
+def dates(cache_dir: Path, radius: float) -> list[dt.date]:
+    """Every date with a scores directory, oldest first.
+
+    A directory not named like a date is somebody else's file, not a date
+    this module wrote, so it is skipped rather than allowed to raise.
+    """
+    root = cache_dir / "scored" / f"{radius:.0f}m"
+    if not root.exists():
+        return []
+
+    found = []
+    for entry in root.iterdir():
+        if not entry.is_dir():
+            continue
+        try:
+            found.append(dt.date.fromisoformat(entry.name))
+        except ValueError:
+            continue
+    return sorted(found)
+
+
 def prune(cache_dir: Path, radius: float, keep: dt.date) -> list[Path]:
     """Drop scores for every date but this one.
 

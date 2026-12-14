@@ -153,6 +153,7 @@ The permanent tree layer is a separate, committed asset: `frontend/public/tree-c
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /api/health` | Process health; does not verify routing data readiness |
+| `GET /api/ready?date=YYYY-MM-DD` | 200 if the street tables and a full day of scores are on disk, 503 with the problems if not; `date` defaults to the newest scored date |
 | `GET /api/preference?date=YYYY-MM-DD&hour=12&minute=0` | Explain the automatic sun, shade, or balanced preference |
 | `POST /api/route` | Return the suggested route, shortest-path baseline, and preference |
 | `POST /api/day` | Compare this walk across the day's supported departures |

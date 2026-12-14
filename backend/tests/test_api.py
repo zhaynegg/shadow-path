@@ -465,3 +465,86 @@ def test_a_date_with_no_daylight_is_told_why_rather_than_sent_to_the_script(monk
 
     assert "does not rise" in detail
     assert "export_shadow_tiles.py" not in detail
+
+
+def ready_cache(tmp_path, monkeypatch, date, stamps="all", tables=True):
+    """A cache directory with empty stand-ins for what /api/ready looks for.
+
+    Empty files are enough: the endpoint checks existence, and anything
+    more is validate_runtime_assets.py's job at build time.
+    """
+    monkeypatch.setattr(main, "CACHE_DIR", tmp_path)
+    if tables:
+        for path in (main.street_tables.edges_path(tmp_path, main.GRAPH_RADIUS),
+                     main.street_tables.nodes_path(tmp_path, main.GRAPH_RADIUS),
+                     main.street_tables.shapes_path(tmp_path, main.GRAPH_RADIUS)):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+
+    times = daylight_times(LAT, LON, date, TZ)
+    for at in (times if stamps == "all" else times[:stamps]):
+        path = main.scores.scores_path(tmp_path, main.GRAPH_RADIUS, date, at)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    return times
+
+
+def test_ready_with_a_full_day_on_disk(tmp_path, monkeypatch):
+    times = ready_cache(tmp_path, monkeypatch, today())
+
+    response = TestClient(app).get("/api/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "date": today().isoformat(),
+                               "stamps": len(times), "problems": []}
+
+
+def test_ready_checks_the_newest_date_when_none_is_named(tmp_path, monkeypatch):
+    ready_cache(tmp_path, monkeypatch, today() - dt.timedelta(days=1))
+    ready_cache(tmp_path, monkeypatch, today(), stamps=2)
+
+    response = TestClient(app).get("/api/ready")
+
+    assert response.status_code == 503
+    assert response.json()["date"] == today().isoformat()
+
+
+def test_ready_checks_the_date_the_map_is_showing(tmp_path, monkeypatch):
+    """The map and API deployed from different releases: the API has
+    yesterday, the map asks about today."""
+    yesterday = today() - dt.timedelta(days=1)
+    ready_cache(tmp_path, monkeypatch, yesterday)
+
+    assert TestClient(app).get(f"/api/ready?date={yesterday}").status_code == 200
+    response = TestClient(app).get(f"/api/ready?date={today()}")
+    assert response.status_code == 503
+    assert "stamps on" in response.json()["problems"][0]
+
+
+def test_not_ready_with_a_hole_in_the_day(tmp_path, monkeypatch):
+    times = ready_cache(tmp_path, monkeypatch, today(), stamps=3)
+
+    response = TestClient(app).get("/api/ready")
+
+    assert response.status_code == 503
+    assert response.json()["problems"] == [
+        f"no scores for {len(times) - 3} of the {len(times)} stamps on {today()}"]
+
+
+def test_not_ready_without_street_tables(tmp_path, monkeypatch):
+    ready_cache(tmp_path, monkeypatch, today(), tables=False)
+
+    response = TestClient(app).get("/api/ready")
+
+    assert response.status_code == 503
+    assert len(response.json()["problems"]) == 3
+
+
+def test_not_ready_on_a_cold_checkout(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "CACHE_DIR", tmp_path)
+
+    response = TestClient(app).get("/api/ready")
+
+    assert response.status_code == 503
+    assert response.json()["date"] is None
+    assert "no scored dates on disk" in response.json()["problems"]

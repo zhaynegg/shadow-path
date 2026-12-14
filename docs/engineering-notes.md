@@ -130,7 +130,7 @@ PMTiles depends on HTTP range requests. The blueprint serves the archives as `ap
 
 For an incompatible score bundle, rebuild the release from the checkout containing the intended street tables and redeploy both services. Redeploying only one can leave the map and API referring to different dates. When updating local data, remove or move aside older score dates if using automatic date inference in the validation script, or validate an explicit date with `--date YYYY-MM-DD`.
 
-`/api/health` reports process health; it is not a readiness check for the data. A successful build, a valid manifest, and a real route are separate checks. For frontend map changes, verify the production preview as well as the development server, since MapLibre's worker is bundled separately.
+`/api/health` reports process health; it is not a readiness check for the data. `/api/ready` is: it returns 503 unless the street tables and every daylight stamp's scores are on disk. Pass the frontend manifest's date as `?date=YYYY-MM-DD` to confirm the map and API come from the same release. It checks file existence only, so it complements rather than replaces the build-time validation and a real route. For frontend map changes, verify the production preview as well as the development server, since MapLibre's worker is bundled separately.
 
 ## Testing scope
 

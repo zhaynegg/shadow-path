@@ -148,3 +148,16 @@ def test_missing_reads_the_same_radius_as_load(tmp_path):
     scores.save(frame(idx, [0.5, 0.5]), tmp_path, RADIUS, DATE, AT)
 
     assert scores.missing(tmp_path, RADIUS * 2, DATE, [AT]) == [AT]
+
+
+def test_dates_lists_scored_days_oldest_first_and_skips_strangers(tmp_path):
+    root = tmp_path / "scored" / f"{RADIUS}m"
+    for name in ("2026-09-14", "2026-09-13", "notes", "2026-13-40"):
+        (root / name).mkdir(parents=True)
+    (root / "2026-09-15").touch()  # a file, not a directory
+
+    assert scores.dates(tmp_path, RADIUS) == [dt.date(2026, 9, 13), dt.date(2026, 9, 14)]
+
+
+def test_dates_on_a_cold_cache_is_empty(tmp_path):
+    assert scores.dates(tmp_path, RADIUS) == []
