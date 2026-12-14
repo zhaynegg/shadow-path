@@ -23,6 +23,7 @@ import {
 } from '../lib/mapStyle'
 import { sunPosition } from '../lib/sun'
 import { ViewControl } from '../lib/viewControl'
+import { sheetLine } from '../lib/format'
 import { decodeWalk, encodeWalk } from '../lib/shareLink'
 import {
     DEBOUNCE_MS, useConditions, useDayScan, useDepartureTime, useManifest, useRoute,
@@ -54,14 +55,15 @@ const SEARCH_ZOOM = 15
 maplibregl.setWorkerUrl(mapWorkerUrl)
 maplibregl.addProtocol('pmtiles', protocol.tile)
 
-// Show the whole walk, with room for the panels standing over the map.
-function frameWalk(map: maplibregl.Map, picked: LatLon[]) {
+// Where the camera goes to show the whole walk, with room for the panels
+// standing over the map. A function of the box alone, so the map can also be
+// *created* already looking at a walk from a link.
+function walkCamera(box: HTMLElement, picked: LatLon[]) {
     // Room for the panels standing over the map on three sides, but
     // never more than the map can spare. Asking for 330px of clearance
     // on each side of an 800px window leaves 140 for the walk, and
     // maplibre answers by zooming out to the whole oblast -- a 2 km
     // walk drawn at 5 km to the centimetre.
-    const box = map.getContainer()
     const vert = Math.min(90, box.clientHeight * 0.15)
     const mobile = box.clientWidth <= 720
 
@@ -74,12 +76,18 @@ function frameWalk(map: maplibregl.Map, picked: LatLon[]) {
     const bounds = new maplibregl.LngLatBounds()
     for (const [lat, lon] of picked) bounds.extend([lon, lat])
 
-    map.fitBounds(bounds, {
+    const options: maplibregl.FitBoundsOptions = {
         padding: mobile
             ? { top: Math.min(90, box.clientHeight * 0.15), bottom: box.clientHeight * 0.43, left: 32, right: 32 }
             : { top: vert, bottom: vert, left: Math.min(400, box.clientWidth * 0.42), right: 64 },
         maxZoom: SEARCH_ZOOM,
-    })
+    }
+    return { bounds, options }
+}
+
+function frameWalk(map: maplibregl.Map, picked: LatLon[]) {
+    const { bounds, options } = walkCamera(map.getContainer(), picked)
+    map.fitBounds(bounds, options)
 }
 
 function MapView() {
@@ -107,6 +115,8 @@ function MapView() {
     // already set when the map arrives -- a walk opened from a link, a route
     // that came back first -- is drawn then, instead of never.
     const [mapReady, setMapReady] = useState(false)
+    // The phone sheet, folded to its handle. Ignored on wider screens.
+    const [sheetFolded, setSheetFolded] = useState(false)
     const [points, setPoints] = useState<LatLon[]>(shared.points)
     const [placeNames, setPlaceNames] = useState<Partial<Record<string, string>>>(shared.names)
     // Tagged with the link it is about, so it disappears by itself the moment
@@ -398,11 +408,20 @@ function MapView() {
         // Empty when the manifest never arrived: no shadow sources or layers,
         // and the clock finds no stamp to show -- which is the same code path
         // as a night-time hour, already handled everywhere downstream.
+        // A walk from a link opens on the walk, from the first frame. Moved
+        // there on 'load' instead, it showed the city centre until every
+        // basemap tile had arrived -- seconds on a slow phone -- and then
+        // jumped, or jumped away from wherever the reader had already panned.
+        const camera = shared.points.length === 2
+            ? (({ bounds, options }) => ({ bounds, fitBoundsOptions: options }))(walkCamera(containerRef.current, shared.points))
+            : shared.points.length === 1
+                ? { center: [shared.points[0][1], shared.points[0][0]] as [number, number], zoom: SEARCH_ZOOM }
+                : { center: [71.4704, 51.1605] as [number, number], zoom: INITIAL_ZOOM }
+
         const map = new maplibregl.Map({
             container: containerRef.current,
             style: buildStyle(manifest?.times ?? [], manifest?.layer ?? '', initialTime),
-            center: [71.4704, 51.1605],
-            zoom: INITIAL_ZOOM,
+            ...camera,
             maxBounds: [[70.37, 50.77], [72.39, 51.48]],
         })
         mapRef.current = map
@@ -477,9 +496,6 @@ function MapView() {
         map.once('load', () => {
             map.resize()
             setMapReady(true)
-            // A walk from a link is not on screen yet: nobody clicked it there.
-            if (shared.points.length === 2) frameWalk(map, shared.points)
-            else if (shared.points.length === 1) map.jumpTo({ center: [shared.points[0][1], shared.points[0][0]], zoom: SEARCH_ZOOM })
         })
 
         return () => {
@@ -495,7 +511,7 @@ function MapView() {
     }, [manifest, manifestError, initialTime, shared])
 
     return (
-        <div className="app">
+        <div className={`app${sheetFolded ? ' sheet-folded' : ''}`}>
             <div className="map-canvas" ref={containerRef} />
 
             <header className="panel brand">
@@ -518,6 +534,18 @@ function MapView() {
             <div className="panel workspace-note">Astana <span>/</span> Walking map</div>
 
             <aside className="panel planner" aria-label="Walking route planner">
+                {/* Phones only (index.css): the planner is a bottom sheet
+                    there, and this folds it down to one line so the map gets
+                    the screen back. The line keeps the walk's result in view. */}
+                <button className="sheet-handle" aria-expanded={!sheetFolded} aria-controls="planner-body"
+                    onClick={() => setSheetFolded(folded => !folded)}>
+                    <span className="sheet-grip" aria-hidden="true" />
+                    <span className="sheet-line">
+                        {sheetLine({ plan, pointCount: points.length, loading: route.loading, error: routeError })}
+                    </span>
+                    <span className="sheet-toggle">{sheetFolded ? 'Show' : 'Hide'}</span>
+                </button>
+                <div className="planner-body" id="planner-body">
                 <div className="planner-heading">
                     <h1>Plan a walk</h1>
                     <p>Pick two places. We’ll find the way.</p>
@@ -532,10 +560,7 @@ function MapView() {
                         next={points.length === 1 ? 'destination' : 'start'} />
                     <button className="btn" onClick={() => { setPoints([]); setPlaceNames({}); setLocated(null) }}
                         disabled={points.length === 0 && !locateNote}>Clear</button>
-                    <button className="btn" onClick={shareWalk} disabled={points.length < 2}
-                        title="Copy a link to this walk">Share</button>
                 </div>
-                {shareNote?.link === link && <div className="note note-info" role="status">{shareNote.text}</div>}
                 {locateNote && <div className={`note note-${locateNote.tone}`} role="status">{locateNote.text}</div>}
                 <DepartureControls time={time} times={times} mode={departure.mode} open={choosingTime}
                     onToggle={() => setChoosingTime(open => !open)} onPick={departure.pick}
@@ -555,6 +580,11 @@ function MapView() {
                             error={dayScan.error} time={time}
                             onScan={dayScan.scan} onPick={departure.pick} />}
                     </RouteSummary>
+                </div>
+                {points.length === 2 && <div className="share">
+                    <button className="btn" onClick={shareWalk}>Share this walk</button>
+                    {shareNote?.link === link && <div className="note note-info" role="status">{shareNote.text}</div>}
+                </div>}
                 </div>
             </aside>
         </div>

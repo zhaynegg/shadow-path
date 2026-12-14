@@ -61,5 +61,6 @@ public/
 - **Canopy opacity must match the backend.** `CANOPY_OPACITY` in `lib/mapStyle.ts` is the same factor as in `backend/src/backend/core/trees.py`. Change both or neither.
 - **The canopy credit is a licence requirement.** The Meta/WRI data is CC BY 4.0, so every source built from it carries `CANOPY_CREDIT`.
 - **The address is the walk.** `MapView` writes the walk into the URL hash with `history.replaceState`, so the Back button does not step through every click. Effects that draw on the map wait for `mapReady`, because a walk from a link is in state before the map exists.
+- **On phones the planner is a bottom sheet.** Below 720 px wide it sits at the bottom, and its handle folds it to one line (`sheetLine` in `lib/format.ts`) so the map gets the screen back. The sheet's body scrolls; the sheet itself does not.
 - **3D costs nothing until it is switched on.** The 3D layers start hidden, and MapLibre never fetches tiles for a source whose layers are all hidden. Keep new 3D-only layers in `THREE_D_LAYERS` so they follow the same rule.
 - **Bundling:** `vite.config.ts` puts MapLibre, React and other libraries in their own files, so a deploy that changes only app code doesn't make returning visitors download the map library again.
