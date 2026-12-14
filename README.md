@@ -16,6 +16,7 @@ The shortest walk is not always the most comfortable one. Shadow Path combines a
 - **Route comparison:** walking time, distance, arrival time, and sun or shade exposure alongside the shortest path.
 - **Optional departure planning:** the planner starts with Astana's current time. `Choose time` opens scheduling and a comparison of departures across the day.
 - **Interactive map:** tree crowns visible year-round, building shadows and seasonal tree shade, place search with Cyrillic and Latin aliases, map selection, and device location.
+- **Optional 3D view:** on desktop, the `3D` button tilts the map and raises each building to the height the shadow model used, lit from the sun's position at the chosen time. The 3D tiles are only downloaded once the view is switched on.
 - **Place icons:** cafés, shops, malls, hospitals, and other destinations, with custom Baiterek and Khan Shatyr illustrations. Clicking an icon selects a route endpoint; zoom levels and collision detection keep the map readable.
 - **Responsive interface:** a light map workspace on desktop and a compact planning sheet on mobile.
 
@@ -147,6 +148,8 @@ The export defaults to today in Astana; `--date YYYY-MM-DD` selects another day.
 Validate the exported date with `uv run python scripts/validate_runtime_assets.py --date YYYY-MM-DD`. Supplying the date is necessary when the score cache contains several days.
 
 The permanent tree layer is a separate, committed asset: `frontend/public/tree-canopy.pmtiles`. To rebuild it after changing the tree geometry caches, run `uv run python scripts/export_tree_tiles.py` from `backend` with Tippecanoe installed. This export uses crown footprints throughout the year; seasonal rules apply only to the daily shadow and routing data. Render includes the permanent layer in the normal frontend build, so it does not need a nightly upload.
+
+The 3D buildings are another committed asset, `frontend/public/buildings-3d.pmtiles` (about 2 MB). It carries each footprint and the height the shadow model resolved for it, in whole metres. Rebuild it after changing the building cache or `data/height_overrides.csv` with `uv run python scripts/export_building_tiles.py` from `backend`. The 3D view must not use the basemap's own building heights: those come only from OpenStreetMap height tags, which cover under 1% of the city.
 
 ## API
 

@@ -24,6 +24,19 @@
       ],
       "cwd": "frontend",
       "port": 4173
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "uvicorn",
+        "backend.main:app",
+        "--port",
+        "8000"
+      ],
+      "cwd": "backend",
+      "port": 8000
     }
   ]
 }

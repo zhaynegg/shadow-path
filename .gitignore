@@ -55,6 +55,10 @@ frontend/public/*.pmtiles
 # Permanent tree crowns are bundled with the map, independently of daily
 # shadows. Rebuild only when the cached canopy geometry changes.
 !frontend/public/tree-canopy.pmtiles
+# Building heights for the 3D view, the same heights the shadows use. Bundled
+# for the same reason: it has no date, and Render's static build cannot run
+# tippecanoe. Rebuild with backend/scripts/export_building_tiles.py.
+!frontend/public/buildings-3d.pmtiles
 
 # Env & editors
 .env

@@ -47,6 +47,16 @@ The canopy factor models partial transmission through foliage. The map uses the 
 
 Buildings are rendered above the ground shadows. A shadow polygon contains its casting footprint, but a shaded roof is not pavement that a pedestrian can use.
 
+## The 3D view
+
+The 3D view draws the shadow model's own buildings, not the basemap's. [`export_building_tiles.py`](../backend/scripts/export_building_tiles.py) writes every footprint with the height `load_buildings` resolved for it, rounded to whole metres, to `frontend/public/buildings-3d.pmtiles`. Only about 0.4% of those heights are OpenStreetMap height tags; the basemap knows only those, so its buildings would stand at different heights from the ones their shadows were cast from.
+
+The blocks are lit from the sun's azimuth and altitude at the selected date and time. [`sun.ts`](../frontend/src/lib/sun.ts) computes the position in the browser with NOAA's formulas, and its tests hold it within half a degree of PySolar, which cast the shadows.
+
+The view is designed to cost nothing until it is used. The 3D layers start hidden; MapLibre does not fetch tiles for a source whose layers are all hidden, so a 2D session reads only the archive's small index. The lighting is only recomputed while 3D is on. On phones the map controls, including the 3D switch, are hidden, so phones stay 2D.
+
+The 3D view also makes height errors visible that a flat map hides. Khan Shatyr is resolved to 16 m from a `building:levels` value of 5, and Baiterek to 86 m from 27 levels, while the real structures are roughly 150 m and 97 m. A one-off 382 m tag is very likely an OpenStreetMap typo. Their shadows use the same values. Corrections belong in `data/height_overrides.csv`, which feeds both the shadows and this export.
+
 ## Height estimates and canopy data
 
 [`buildings.py`](../backend/src/backend/core/buildings.py) resolves a building's height in this order:

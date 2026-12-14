@@ -14,11 +14,15 @@ import { loadIndex, type Place } from '../api/geocode'
 import type { LatLon } from '../api/client'
 import { isDaylight, prettyDate, sliderTimes } from '../lib/stamps'
 import { footprintAt } from '../lib/footprint'
-import { COARSE_M, outOfReach, roughly, type Fix } from '../lib/locate'
+import { CITY, COARSE_M, outOfReach, roughly, type Fix } from '../lib/locate'
 import { mapPlaces } from '../lib/mapPlaces'
 import { installPlaceIcons } from '../lib/placeIcons'
 import { PLACE_LAYER_IDS, PLACE_SOURCE } from '../lib/placeLayers'
-import { asFeature, buildStyle, shadowLayer } from '../lib/mapStyle'
+import {
+    THREE_D_LAYERS, THREE_D_PITCH, asFeature, buildStyle, shadowLayer, sunLight,
+} from '../lib/mapStyle'
+import { sunPosition } from '../lib/sun'
+import { ViewControl } from '../lib/viewControl'
 import {
     DEBOUNCE_MS, useConditions, useDayScan, useDepartureTime, useManifest, useRoute,
 } from '../hooks/useBackend'
@@ -59,6 +63,11 @@ function MapView() {
     const departure = useDepartureTime(manifest)
     const time = departure.time
     const [choosingTime, setChoosingTime] = useState(false)
+
+    // 2D until asked. The 3D tiles, the extrusions and the lighting cost
+    // nothing while it is off -- see THREE_D_LAYERS.
+    const [threeD, setThreeD] = useState(false)
+    const viewControlRef = useRef<ViewControl | null>(null)
     const [points, setPoints] = useState<LatLon[]>([])
     const [placeNames, setPlaceNames] = useState<Partial<Record<string, string>>>({})
 
@@ -225,21 +234,34 @@ function MapView() {
         const underneath = () => ({
             type: 'FeatureCollection' as const,
             features: points.flatMap(([lat, lon], index) => {
-                const [hit] = map.queryRenderedFeatures(map.project([lon, lat]),
-                    { layers: ['buildings'] })
+                // In 3D the extruded blocks come first, because they carry the
+                // height the highlight has to rise to. A hidden layer answers
+                // nothing, so in 2D this is the flat basemap alone. With the
+                // camera tilted a nearer tower can stand in front of the pixel
+                // too, hence every hit and not only the first.
+                const hits = map.queryRenderedFeatures(map.project([lon, lat]),
+                    { layers: ['buildings-3d', 'buildings'] })
 
-                // Not hit.geometry. A feature in these tiles is not always one
-                // building -- zoomed out they arrive packed many to a
-                // MultiPolygon, and drawing the whole of what was returned
-                // tinted every footprint in the district.
-                const geometry = hit?.geometry
-                const shape = footprintAt(geometry?.type === 'Polygon' || geometry?.type === 'MultiPolygon'
-                    ? geometry : undefined, lon, lat)
-                return shape ? [{
-                    type: 'Feature' as const,
-                    geometry: shape,
-                    properties: { role: index === 0 ? 'start' : 'end' },
-                }] : []
+                for (const hit of hits) {
+                    // Not hit.geometry. A feature in these tiles is not always
+                    // one building -- zoomed out they arrive packed many to a
+                    // MultiPolygon, and drawing the whole of what was returned
+                    // tinted every footprint in the district.
+                    const geometry = hit.geometry
+                    const shape = footprintAt(geometry.type === 'Polygon' || geometry.type === 'MultiPolygon'
+                        ? geometry : undefined, lon, lat)
+                    if (!shape) continue
+                    const height = hit.layer.id === 'buildings-3d' ? hit.properties.h : undefined
+                    return [{
+                        type: 'Feature' as const,
+                        geometry: shape,
+                        properties: {
+                            role: index === 0 ? 'start' : 'end',
+                            ...(typeof height === 'number' ? { h: height } : {}),
+                        },
+                    }]
+                }
+                return []
             }),
         })
 
@@ -264,6 +286,31 @@ function MapView() {
         map.on('idle', paint)
         return () => { map.off('idle', paint) }
     }, [points])
+
+    // --- 2D or 3D ----------------------------------------------------------
+    useEffect(() => {
+        const map = mapRef.current
+        viewControlRef.current?.show(threeD)
+        // The layers arrive with the style; until then it is already 2D.
+        if (!map || !map.getLayer('buildings-3d')) return
+
+        for (const id of THREE_D_LAYERS) {
+            map.setLayoutProperty(id, 'visibility', threeD ? 'visible' : 'none')
+        }
+        map.easeTo(threeD ? { pitch: THREE_D_PITCH } : { pitch: 0, bearing: 0 })
+    }, [threeD])
+
+    // --- light the blocks from the sun --------------------------------------
+    useEffect(() => {
+        const map = mapRef.current
+        // Only while 3D is on: nothing flat is lit, so in 2D this would be a
+        // style change for nothing on every step of the slider.
+        if (!map || !threeD || !map.getLayer('buildings-3d')) return
+        const timer = setTimeout(() => {
+            map.setLight(sunLight(manifest ? sunPosition(manifest.date, time, CITY[0], CITY[1]) : null))
+        }, DEBOUNCE_MS)
+        return () => clearTimeout(timer)
+    }, [threeD, manifest, time])
 
     // --- markers for the two clicked points --------------------------------
     useEffect(() => {
@@ -330,6 +377,11 @@ function MapView() {
         // Bottom right is the only corner no panel is standing in. Both are
         // restyled in index.css -- maplibre ships them square and opaque.
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
+        // Added after the zoom buttons: bottom corners stack upwards, so this
+        // sits just above them.
+        const viewControl = new ViewControl(() => setThreeD(on => !on))
+        map.addControl(viewControl, 'bottom-right')
+        viewControlRef.current = viewControl
         map.addControl(new maplibregl.ScaleControl({ maxWidth: 92, unit: 'metric' }), 'bottom-right')
 
         // The updater form is essential: this handler is registered once and
@@ -385,6 +437,7 @@ function MapView() {
             observer.disconnect()
             map.remove()
             mapRef.current = null
+            viewControlRef.current = null
         }
     // Runs once: the manifest is fetched once, and neither outcome changes after.
     }, [manifest, manifestError, initialTime])

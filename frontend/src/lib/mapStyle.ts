@@ -4,6 +4,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { layers, GRAYSCALE, type Flavor } from '@protomaps/basemaps'
 import type { LineGeometry } from '../api/client'
+import type { SunPosition } from './sun'
 import { PLACE_SOURCE, placeLayers } from './placeLayers'
 import { TREE_SOURCE, treeLayers } from './treeLayers'
 
@@ -136,6 +137,82 @@ const buildingLayers = (palette: Palette) => [
     },
 ]
 
+// --- 3D -------------------------------------------------------------------
+
+// Footprints with the heights the shadows were cast from, exported by
+// backend/scripts/export_building_tiles.py. Not the basemap's buildings: their
+// heights are OpenStreetMap tags only, which cover under 1% of the city.
+export const BUILDINGS_3D_SOURCE = 'buildings-3d'
+// The one property in those tiles: height in whole metres.
+const HEIGHT = 'h'
+
+// Layers that exist only in 3D. Hidden in 2D -- and a source whose layers are
+// all hidden is never fetched, so a reader who stays in 2D downloads none of
+// the 3D tiles.
+export const THREE_D_LAYERS = ['buildings-3d', 'endpoint-extrusion']
+
+// How far the camera tilts when 3D is switched on. Under MapLibre's 60 limit,
+// and low enough that the route on the street stays mostly in view.
+export const THREE_D_PITCH = 55
+
+const visibility = (shown: boolean) => (shown ? 'visible' : 'none') as 'visible' | 'none'
+
+// Buildings rise from flat as the map zooms in past 13, rather than popping up
+// at full height the moment the tiles arrive.
+const rising = (height: maplibregl.ExpressionSpecification): maplibregl.ExpressionSpecification =>
+    ['interpolate', ['linear'], ['zoom'], 13, 0, 14, height]
+
+const ROLE_COLOUR: maplibregl.ExpressionSpecification =
+    ['case', ['==', ['get', 'role'], 'start'], START_COLOUR, END_COLOUR]
+
+const threeDLayers = (palette: Palette, shown: boolean): maplibregl.LayerSpecification[] => [
+    {
+        id: 'buildings-3d',
+        type: 'fill-extrusion',
+        source: BUILDINGS_3D_SOURCE,
+        'source-layer': BUILDINGS_3D_SOURCE,
+        minzoom: 13,
+        layout: { visibility: visibility(shown) },
+        paint: {
+            'fill-extrusion-color': palette.building,
+            'fill-extrusion-height': rising(['get', HEIGHT]),
+            // Slightly see-through, so a route behind a tower is still there.
+            'fill-extrusion-opacity': 0.9,
+            'fill-extrusion-vertical-gradient': true,
+        },
+    },
+    // The building at each end of the walk, in its pin's colour and a hair
+    // taller than the plain block, so it wins where the two overlap.
+    {
+        id: 'endpoint-extrusion',
+        type: 'fill-extrusion',
+        source: 'endpoints',
+        filter: ['has', HEIGHT],
+        layout: { visibility: visibility(shown) },
+        paint: {
+            'fill-extrusion-color': ROLE_COLOUR,
+            'fill-extrusion-height': ['+', ['get', HEIGHT], 0.3],
+            'fill-extrusion-opacity': 0.9,
+        },
+    },
+]
+
+/**
+ * Light the 3D blocks from where the sun is, so the lit faces turn towards it
+ * and away from the shadows on the ground. With the sun down, a soft light
+ * from overhead: the map shows no shadows then either.
+ */
+export function sunLight(sun: SunPosition | null): maplibregl.LightSpecification {
+    if (!sun || sun.altitude <= 0) {
+        return { anchor: 'map', position: [1.15, 210, 30], color: '#ffffff', intensity: 0.3 }
+    }
+    // MapLibre's polar angle counts down from overhead: 0 is a noon sun on the
+    // equator, 90 is on the horizon. Kept off both ends, where every face of a
+    // block would read the same.
+    const polar = Math.min(85, Math.max(10, 90 - sun.altitude))
+    return { anchor: 'map', position: [1.15, sun.azimuth, polar], color: '#fff6e5', intensity: 0.5 }
+}
+
 // A source wants a FeatureCollection; a route is a bare geometry until wrapped.
 export const asFeature = (geometry: LineGeometry | undefined) =>
     geometry
@@ -149,12 +226,15 @@ export const asFeature = (geometry: LineGeometry | undefined) =>
  * layers, which is the same picture as a night-time hour. `tileLayer` is the
  * layer name inside the shadow tilesets, set by --layer in the export script
  * that also wrote the manifest. `visible` is the one stamp shown at first.
+ * `threeD` says whether the 3D layers start switched on.
  */
 export function buildStyle(
     stamps: string[], tileLayer: string, visible: string | null, colours: Palette = MAP_PALETTE,
+    threeD = false,
 ): maplibregl.StyleSpecification {
     return {
         version: 8,
+        light: sunLight(null),
         sources: {
             protomaps: {
                 type: 'vector',
@@ -179,6 +259,10 @@ export function buildStyle(
                     attribution: CANOPY_CREDIT,
                 },
             ])),
+            [BUILDINGS_3D_SOURCE]: {
+                type: 'vector',
+                url: 'pmtiles:///buildings-3d.pmtiles',
+            },
             baseline: { type: 'geojson', data: EMPTY },
             route: { type: 'geojson', data: EMPTY },
             endpoints: { type: 'geojson', data: EMPTY },
@@ -203,6 +287,7 @@ export function buildStyle(
             // and building footprints can overlap at their edges.
             ...treeLayers(),
             ...buildingLayers(colours),
+            ...threeDLayers(colours, threeD),
             // Over the buildings, under the route. A pin says where you
             // are to within a few metres; tinting the footprint it
             // stands on says which door, which is the thing somebody
