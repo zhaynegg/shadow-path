@@ -5,8 +5,13 @@ import pandas as pd
 import pytest
 from shapely.geometry import box
 
-from backend.config import CRS
-from backend.core.buildings import neighbour_levels, parse_numeric
+from backend.config import CRS, LANDMARK_HEIGHTS
+from backend.core.buildings import (
+    load_buildings,
+    load_landmarks,
+    neighbour_levels,
+    parse_numeric,
+)
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -117,3 +122,72 @@ def test_a_single_tagged_building_still_answers():
 
     assert answer.iloc[1] == pytest.approx(7.0)
     assert answer.iloc[2] == pytest.approx(7.0)
+
+
+# --- researched landmark heights ---------------------------------------------
+
+
+def city(tmp_path, rows):
+    """A building cache of a few boxes, side by side, near nothing else."""
+    frame = gpd.GeoDataFrame(
+        {
+            "element": ["way"] * len(rows),
+            "id": [r["id"] for r in rows],
+            "building": ["yes"] * len(rows),
+            "height": [r.get("height") for r in rows],
+            "building:levels": [r.get("levels") for r in rows],
+        },
+        geometry=[box(i * 30, 0, i * 30 + 20, 20) for i in range(len(rows))],
+        crs=CRS,
+    )
+    frame.to_parquet(tmp_path / "astana_buildings.parquet")
+    return tmp_path
+
+
+def landmarks(tmp_path, text):
+    path = tmp_path / "landmark_heights.csv"
+    path.write_text("osm_element,osm_id,height_m,name,note\n" + text)
+    return path
+
+
+def heights(cache, landmark_path, tmp_path):
+    gdf = load_buildings(cache, overrides_path=tmp_path / "none.csv", landmarks_path=landmark_path)
+    return dict(zip(gdf["id"], zip(gdf["height_m"], gdf["height_source"])))
+
+
+def test_a_landmark_outranks_a_tag_and_a_storey_count(tmp_path):
+    cache = city(tmp_path, [{"id": 1, "height": "382", "levels": "75"}, {"id": 2, "levels": "5"}])
+    path = landmarks(tmp_path, 'way,1,311,Tower,"downsized"\nway,2,45,Tent,"cone"\n')
+
+    got = heights(cache, path, tmp_path)
+
+    assert got[1] == (311.0, "landmark")
+    assert got[2] == (45.0, "landmark")
+
+
+def test_a_landmark_teaches_its_neighbours_nothing(tmp_path):
+    rows = [{"id": 1, "levels": "5"}, {"id": 2}, {"id": 3, "levels": "5"}]
+    without = heights(city(tmp_path, rows), tmp_path / "missing.csv", tmp_path)
+    with_landmark = heights(city(tmp_path, rows), landmarks(tmp_path, "way,1,150,Tent,x\n"), tmp_path)
+
+    assert with_landmark[1] == (150.0, "landmark")
+    assert with_landmark[2] == without[2]
+
+
+def test_no_landmark_file_is_no_landmarks(tmp_path):
+    assert load_landmarks(tmp_path / "missing.csv") == {}
+
+
+@pytest.mark.parametrize("rows", [
+    "way,1,97,A,x\nway,1,98,A,again\n",   # the same building twice
+    "way,1,,A,no height\n",
+    "way,1,-5,A,negative\n",
+    "way,1,tall,A,not a number\n",
+])
+def test_a_bad_landmark_file_is_refused(tmp_path, rows):
+    with pytest.raises(ValueError):
+        load_landmarks(landmarks(tmp_path, rows))
+
+
+def test_the_committed_landmarks_parse():
+    assert len(load_landmarks(LANDMARK_HEIGHTS)) >= 3

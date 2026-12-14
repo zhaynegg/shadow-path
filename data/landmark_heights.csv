@@ -1,0 +1,4 @@
+osm_element,osm_id,height_m,name,note
+way,230401645,97,Baiterek,"Top floor 97 m; the antenna above it to 105 m is too thin to cast street shade. OSM building:levels=27 gave 86.4 m."
+way,460703779,45,Khan Shatyr,"Tent is a cone about 90 m high (150 m with the mast). Modelled as a block of half the cone's height: beyond its base a cone casts about half the shadow area of a block of the same height, at any sun angle. OSM building:levels=5 gave 16 m."
+way,486561786,311,Abu Dhabi Plaza,"Built at 310.8 m and 75 floors. The OSM height=382 tag is the original 88-floor design, which was downsized."

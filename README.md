@@ -56,7 +56,7 @@ The API reads compact Parquet street tables and NumPy arrays instead of loading 
 
 ### Treat data quality as part of the system
 
-Many buildings lack height tags. The pipeline combines tagged heights, storey counts, manual overrides, and size-matched neighbour estimates, preserving the source of each height. Canopy combines a high-resolution height map with Sentinel-2-derived coverage. Analysis scripts use spatial validation to reduce leakage between nearby buildings or image pixels.
+Many buildings lack height tags. The pipeline combines researched landmark heights, tagged heights, storey counts, manual overrides, and size-matched neighbour estimates, preserving the source of each height. Canopy combines a high-resolution height map with Sentinel-2-derived coverage. Analysis scripts use spatial validation to reduce leakage between nearby buildings or image pixels.
 
 The committed street snapshot contains **52,772 nodes and 152,734 directed edges**; the building cache contains **50,091 footprints**. These describe the repository's dataset, not a continuously updated census of Astana.
 
@@ -149,7 +149,7 @@ Validate the exported date with `uv run python scripts/validate_runtime_assets.p
 
 The permanent tree layer is a separate, committed asset: `frontend/public/tree-canopy.pmtiles`. To rebuild it after changing the tree geometry caches, run `uv run python scripts/export_tree_tiles.py` from `backend` with Tippecanoe installed. This export uses crown footprints throughout the year; seasonal rules apply only to the daily shadow and routing data. Render includes the permanent layer in the normal frontend build, so it does not need a nightly upload.
 
-The 3D buildings are another committed asset, `frontend/public/buildings-3d.pmtiles` (about 2 MB). It carries each footprint and the height the shadow model resolved for it, in whole metres. Rebuild it after changing the building cache or `data/height_overrides.csv` with `uv run python scripts/export_building_tiles.py` from `backend`. The 3D view must not use the basemap's own building heights: those come only from OpenStreetMap height tags, which cover under 1% of the city.
+The 3D buildings are another committed asset, `frontend/public/buildings-3d.pmtiles` (about 2 MB). It carries each footprint and the height the shadow model resolved for it, in whole metres. Rebuild it after changing the building cache, `data/height_overrides.csv` or `data/landmark_heights.csv` with `uv run python scripts/export_building_tiles.py` from `backend`. The 3D view must not use the basemap's own building heights: those come only from OpenStreetMap height tags, which cover under 1% of the city.
 
 ## API
 

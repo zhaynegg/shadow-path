@@ -11,6 +11,12 @@ CACHE_DIR = DATA_DIR / "cache"
 # is tracked, and so nothing that clears the cache can take it with it.
 HEIGHT_OVERRIDES = DATA_DIR / "height_overrides.csv"
 
+# Researched heights in metres for structures no storey count describes: a
+# tower whose tag is a superseded design, a tent, a monument. Separate from the
+# survey file because these must not teach the neighbour estimate anything --
+# a tent's equivalent height says nothing about the flats around it.
+LANDMARK_HEIGHTS = DATA_DIR / "landmark_heights.csv"
+
 # The default disc for scripts/export_fixtures.py, and nothing else -- the API
 # derives its own radii from GRAPH_RADIUS at the bottom of this file.
 RADIUS = 2000

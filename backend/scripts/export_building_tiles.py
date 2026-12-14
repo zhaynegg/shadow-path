@@ -11,7 +11,8 @@ first thing anybody looking at a 3D map would notice.
 
 Kept small on purpose: one integer property per building and nothing below
 zoom 13, where 3D blocks are too small to read anyway. Rebuild when the
-building cache or data/height_overrides.csv changes; it has no date input.
+building cache, data/height_overrides.csv or data/landmark_heights.csv
+changes; it has no date input.
 
 Needs tippecanoe on PATH (brew install tippecanoe).
 """

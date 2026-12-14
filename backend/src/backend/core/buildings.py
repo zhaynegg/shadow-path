@@ -11,7 +11,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
 
-from backend.config import HEIGHT_OVERRIDES, LAT, LON
+from backend.config import HEIGHT_OVERRIDES, LANDMARK_HEIGHTS, LAT, LON
 
 # Assumed storey height, for buildings tagged with levels but no height.
 LEVEL_HEIGHT = 3.2
@@ -52,6 +52,27 @@ def parse_numeric(value: object) -> float:
         return np.nan
     number = float(match.group(1).replace(",", "."))
     return number if number > 0 else np.nan
+
+
+def load_landmarks(path: Path) -> dict[tuple[str, int], float]:
+    """Researched heights in metres, keyed by OSM element type and id.
+
+    For buildings a storey count cannot describe. A missing or empty file means
+    none. Duplicate keys and heights that are not positive numbers are refused:
+    these values outrank every other source, so a bad one is never quiet.
+    """
+    if not path.exists() or path.stat().st_size == 0:
+        return {}
+
+    frame = pd.read_csv(path)
+    keys = list(zip(frame["osm_element"], frame["osm_id"]))
+    if len(keys) != len(set(keys)):
+        raise ValueError(f"{path} has duplicate (osm_element, osm_id) rows")
+
+    heights = frame["height_m"].map(parse_numeric)
+    if heights.isna().any() or (heights <= 0).any():
+        raise ValueError(f"{path} has a height_m that is missing or not positive")
+    return dict(zip(keys, heights))
 
 
 def load_overrides(path: Path) -> dict[tuple[str, int], float]:
@@ -181,6 +202,7 @@ def load_buildings(
     cache_dir: Path,
     radius: float | None = None,
     overrides_path: Path = HEIGHT_OVERRIDES,
+    landmarks_path: Path = LANDMARK_HEIGHTS,
 ) -> gpd.GeoDataFrame:
     """Footprints with a height_m, the whole cached city unless `radius` clips it.
 
@@ -188,8 +210,8 @@ def load_buildings(
     radius only when the caller genuinely works in one small place, as routing
     does; the map asks by viewport instead, through `in_view`.
 
-    Height falls back through five sources, and `height_source` records which
-    one won: a hand-entered override, the `height` tag, `building:levels`, a
+    Height falls back through six sources, and `height_source` records which
+    one won: a researched landmark height, a hand-entered override, the `height` tag, `building:levels`, a
     prior learned from similar buildings, and finally a single storey. Only the
     first three are measurements; `prior` and `fallback` are guesses, and the
     column exists so you can always ask how much of a map rests on them.
@@ -232,7 +254,15 @@ def load_buildings(
     prior = pd.Series(list(zip(tags, size_bin(gdf))), index=gdf.index).map(by_group)
     prior = prior.fillna(tags.map(by_tag))
 
+    # Landmarks first, in metres, and kept out of `known` above on purpose:
+    # they are not storey counts, and some are deliberately an equivalent
+    # rather than a literal height -- see data/landmark_heights.csv.
+    landmarks = load_landmarks(landmarks_path)
+    landmark = (keys.loc[gdf.index].map(landmarks) if landmarks
+                else pd.Series(np.nan, index=gdf.index))
+
     candidates = {
+        "landmark": landmark,
         "override": surveyed * LEVEL_HEIGHT,
         "tag": gdf["height"].map(parse_numeric),
         "levels": gdf["building:levels"].map(parse_numeric) * LEVEL_HEIGHT,
