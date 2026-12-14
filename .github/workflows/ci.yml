@@ -93,4 +93,4 @@ jobs:
 # what a caller may ask for and what gets cached, but stands the expensive calls
 # aside -- pulling the graph and the footprints off disk is minutes warm and a
 # failure cold. Nothing here proves the pieces fit together with a real graph
-# in them. See "Known gaps" in the README.
+# in them. See "Tests and checks" and "Limitations" in the README.
