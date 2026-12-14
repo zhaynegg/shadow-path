@@ -117,7 +117,11 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
         // FastAPI puts the reason in `detail` -- a plain string for the errors we
         // raise ourselves, a list of field problems for validation failures.
         const text = await response.text()
-        let message = text.slice(0, 200)
+        // Never empty. A proxy or a sleeping server answers 502 with no body,
+        // and an Error('') reads as "no error" to every `if (error)` -- the
+        // summary then showed its spinner forever.
+        let message = text.trim().slice(0, 200)
+            || `The routing service is unavailable (HTTP ${response.status}). Please try again shortly.`
         try {
             const detail = JSON.parse(text).detail
             if (typeof detail === 'string') {
