@@ -7,6 +7,7 @@ from shapely.geometry import box
 
 from backend.config import CRS, LANDMARK_HEIGHTS
 from backend.core.buildings import (
+    LEVEL_HEIGHT,
     load_buildings,
     load_landmarks,
     neighbour_levels,
@@ -137,7 +138,8 @@ def city(tmp_path, rows):
             "height": [r.get("height") for r in rows],
             "building:levels": [r.get("levels") for r in rows],
         },
-        geometry=[box(i * 30, 0, i * 30 + 20, 20) for i in range(len(rows))],
+        geometry=[box(i * 30, 0, i * 30 + r.get("size", 20), r.get("size", 20))
+                  for i, r in enumerate(rows)],
         crs=CRS,
     )
     frame.to_parquet(tmp_path / "astana_buildings.parquet")
@@ -187,6 +189,23 @@ def test_no_landmark_file_is_no_landmarks(tmp_path):
 def test_a_bad_landmark_file_is_refused(tmp_path, rows):
     with pytest.raises(ValueError):
         load_landmarks(landmarks(tmp_path, rows))
+
+
+def test_a_fragment_stands_one_storey_whatever_its_tags_say(tmp_path):
+    # A 1 m2 sliver tagged with 40 storeys, as one is in the real cache.
+    cache = city(tmp_path, [{"id": 1, "levels": "40", "size": 1}, {"id": 2, "levels": "9"}])
+
+    got = heights(cache, tmp_path / "missing.csv", tmp_path)
+
+    assert got[1] == (LEVEL_HEIGHT, "fragment")
+    assert got[2] == (9 * LEVEL_HEIGHT, "levels")
+
+
+def test_a_researched_landmark_is_never_a_fragment(tmp_path):
+    cache = city(tmp_path, [{"id": 1, "size": 1}])
+    path = landmarks(tmp_path, "way,1,20,Post,checked\n")
+
+    assert heights(cache, path, tmp_path)[1] == (20.0, "landmark")
 
 
 def test_the_committed_landmarks_parse():

@@ -2,3 +2,7 @@ osm_element,osm_id,height_m,name,note
 way,230401645,97,Baiterek,"Top floor 97 m; the antenna above it to 105 m is too thin to cast street shade. OSM building:levels=27 gave 86.4 m."
 way,460703779,45,Khan Shatyr,"Tent is a cone about 90 m high (150 m with the mast). Modelled as a block of half the cone's height: beyond its base a cone casts about half the shadow area of a block of the same height, at any sun angle. OSM building:levels=5 gave 16 m."
 way,486561786,311,Abu Dhabi Plaza,"Built at 310.8 m and 75 floors. The OSM height=382 tag is the original 88-floor design, which was downsized."
+way,166198046,30,Akorda,"Estimate. Five storeys above ground (two more below), under a dome and spire reaching 86 m. OSM height=86 raised the whole 5,600 m2 footprint to the spire tip. The dome and spire cover a small part of the roof, so the body is modelled as five tall palace storeys of about 6 m."
+way,166197368,31,Palace of Peace and Reconciliation,"A pyramid 62 m high on a 62 x 62 m base (Foster + Partners). OSM height=77 counts the floors below ground. Modelled as a block of half its height, as for Khan Shatyr's cone: a pyramid casts about half the shadow of a block the same height."
+relation,19990253,30,House of Ministries,"Stepped blocks of 8 to 10 storeys (Kazinform). Modelled at 9 office storeys of about 3.3 m. The neighbour estimate gave 20.8 m."
+way,240909218,28,Rixos President Astana,"Eight storeys (hotel listings). Modelled at about 3.5 m a storey. The neighbour estimate gave 44.8 m."

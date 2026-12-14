@@ -55,7 +55,7 @@ The blocks are lit from the sun's azimuth and altitude at the selected date and 
 
 The view is designed to cost nothing until it is used. The 3D layers start hidden; MapLibre does not fetch tiles for a source whose layers are all hidden, so a 2D session reads only the archive's small index. The lighting is only recomputed while 3D is on. On phones the map controls, including the 3D switch, are hidden, so phones stay 2D.
 
-The 3D view also makes height errors visible that a flat map hides, and it found three. Baiterek was 86 m from its storey count instead of 97 m. Khan Shatyr was 16 m from `building:levels=5`. Abu Dhabi Plaza carried `height=382`, its original design, instead of the 311 m it was built to. All three are corrected in `data/landmark_heights.csv`, which feeds both the shadows and this export.
+The 3D view also makes height errors visible that a flat map hides, and it found three; the audit below found more. Baiterek was 86 m from its storey count instead of 97 m. Khan Shatyr was 16 m from `building:levels=5`. Abu Dhabi Plaza carried `height=382`, its original design, instead of the 311 m it was built to. All three are corrected in `data/landmark_heights.csv`, which feeds both the shadows and this export.
 
 ## Height estimates and canopy data
 
@@ -69,7 +69,11 @@ The 3D view also makes height errors visible that a flat map hides, and it found
 6. A building-type and size prior.
 7. A one-storey fallback.
 
-A landmark height can be an equivalent rather than a literal height. Khan Shatyr is a tent, a cone about 90 m high, but the shadow model extrudes footprints as straight-sided blocks. Beyond its base, a cone casts about half the shadow area of a block of the same height at any sun angle, so the tent is entered as a 45 m block.
+A landmark height can be an equivalent rather than a literal height. Khan Shatyr is a tent, a cone about 90 m high, but the shadow model extrudes footprints as straight-sided blocks. Beyond its base, a cone casts about half the shadow area of a block of the same height at any sun angle, so the tent is entered as a 45 m block. The Palace of Peace and Reconciliation, a 62 m pyramid, is entered as 31 m for the same reason.
+
+Footprints under 5 m² are posts, kiosks or leftover slivers of a building drawn twice. They stand one storey with `height_source` `fragment`, whatever their tags or neighbours say. Only a landmark row outranks this. Seven of them had stood 26–128 m tall.
+
+[`audit_heights.py`](../backend/scripts/audit_heights.py) writes `data/height_audit.csv`: large named buildings whose height is still a guess, and buildings whose `height` tag and storey count disagree by more than a factor of two. It ranks them by footprint area times height, so the rows at the top are where a correction changes the most shade. The first pass corrected Akorda (a spire tip of 86 m on a five-storey body), the House of Ministries, Rixos President and the Pyramid. The Opera, Alau, Barys Arena and the Palace of Independence remain estimates, because no published height was found for them.
 
 The loader records `height_source`, so estimated and tagged values remain distinguishable in the data. The current interface does not display per-building confidence. Non-positive and malformed numeric tags fall through the chain rather than silently making a building disappear from the shadow model.
 

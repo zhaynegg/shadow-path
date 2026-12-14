@@ -31,6 +31,12 @@ MIN_GROUP = 10
 # of blocks, large enough that one mistagged building cannot swing the answer.
 NEIGHBOURS = 8
 
+# Footprints smaller than this are posts, kiosks, or leftover slivers of a
+# building drawn twice -- not anything with storeys. Seven of them stood 26 to
+# 128 m tall, one from `building:levels=40` on a 1 m2 shape: a needle in 3D and
+# a long thin shadow across the street. Found by scripts/audit_heights.py.
+FRAGMENT_AREA = 5.0
+
 
 def parse_numeric(value: object) -> float:
     """Pull a leading number out of a messy OSM tag ('12', '12 m', '3,5').
@@ -210,11 +216,14 @@ def load_buildings(
     radius only when the caller genuinely works in one small place, as routing
     does; the map asks by viewport instead, through `in_view`.
 
-    Height falls back through six sources, and `height_source` records which
-    one won: a researched landmark height, a hand-entered override, the `height` tag, `building:levels`, a
-    prior learned from similar buildings, and finally a single storey. Only the
-    first three are measurements; `prior` and `fallback` are guesses, and the
-    column exists so you can always ask how much of a map rests on them.
+    Height falls back through seven sources, and `height_source` records which
+    one won: a researched landmark height, a hand-entered storey count, the
+    `height` tag, `building:levels`, the neighbours' median, a prior learned
+    from similar buildings, and finally a single storey. Only the first four
+    are measurements; `neighbour`, `prior` and `fallback` are guesses, and the
+    column exists so you can always ask how much of a map rests on them. A
+    footprint under FRAGMENT_AREA is `fragment`, one storey, unless it is a
+    landmark.
     """
     gdf = gpd.read_parquet(cache_dir / "astana_buildings.parquet")
 
@@ -279,6 +288,12 @@ def load_buildings(
         take = height.isna() & candidate.notna()
         height = height.where(~take, candidate)
         source = source.where(~take, name)
+
+    # A fragment stands one storey whatever its tags or neighbours say. Only a
+    # researched landmark height, which somebody checked, outranks this.
+    fragment = (gdf.geometry.area < FRAGMENT_AREA) & (source != "landmark")
+    height = height.where(~fragment, LEVEL_HEIGHT)
+    source = source.where(~fragment, "fragment")
 
     gdf["height_m"] = height.fillna(LEVEL_HEIGHT)
     gdf["height_source"] = source

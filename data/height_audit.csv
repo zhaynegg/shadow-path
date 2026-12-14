@@ -1,0 +1,198 @@
+reason,osm_element,osm_id,name,building,height_m,height_source,height_tag,levels_tag,area_m2,lat,lon,osm_url
+guessed_landmark,way,166267459,Алау мұзайдыны сарайы,pavilion,57.6,neighbour,,,32192,51.10473,71.40516,https://www.openstreetmap.org/way/166267459
+guessed_landmark,way,1431543354,Elington Mall,construction,28.8,neighbour,,,54065,51.11049,71.35919,https://www.openstreetmap.org/way/1431543354
+guessed_landmark,way,663143306,Барыс Арена,stadium,28.8,neighbour,,,34865,51.10926,71.39464,https://www.openstreetmap.org/way/663143306
+guessed_landmark,relation,18901938,Нұрсұлтан мешіті,yes,32.0,neighbour,,,28503,51.07292,71.4097,https://www.openstreetmap.org/relation/18901938
+guessed_landmark,way,166265821,Сарыарқа,pavilion,30.4,neighbour,,,20500,51.11001,71.40733,https://www.openstreetmap.org/way/166265821
+guessed_landmark,way,230358850,"""Северное Cияние"" ТҮК",parking,28.8,neighbour,,,18992,51.12833,71.42213,https://www.openstreetmap.org/way/230358850
+guessed_landmark,way,577081148,Мечта,yes,38.4,neighbour,,,12685,51.15944,71.40324,https://www.openstreetmap.org/way/577081148
+guessed_landmark,way,240873345,Тәуелсіздік Сарайы,yes,19.2,neighbour,,,19559,51.12076,71.47204,https://www.openstreetmap.org/way/240873345
+guessed_landmark,way,963855443,Назарбаев орталығы-2,yes,28.8,neighbour,,,12487,51.11473,71.44211,https://www.openstreetmap.org/way/963855443
+guessed_landmark,way,917478479,Астана Опера,civic,22.4,neighbour,,,13657,51.13547,71.41066,https://www.openstreetmap.org/way/917478479
+guessed_landmark,relation,6798127,Өнер Университеті,university,24.0,neighbour,,,11362,51.12278,71.4729,https://www.openstreetmap.org/relation/6798127
+guessed_landmark,way,1460537088,Astana Musical,civic,20.8,neighbour,,,12777,51.12275,71.44196,https://www.openstreetmap.org/way/1460537088
+guessed_landmark,way,1533047989,"Улица Култегин, 2",apartments,38.4,neighbour,,,6910,51.12411,71.37184,https://www.openstreetmap.org/way/1533047989
+guessed_landmark,way,1133793019,"ЖК Sezim Qala. Baqyt 7, 8 очередь",yes,28.8,neighbour,,,8811,51.11618,71.39266,https://www.openstreetmap.org/way/1133793019
+guessed_landmark,way,1103224634,Национальный координационный центр экстренной медицины,hospital,20.8,neighbour,,,12165,51.08341,71.38206,https://www.openstreetmap.org/way/1103224634
+tag_vs_levels,way,264249863,Республика Плаза,construction,20.0,tag,20,3,12637,51.16362,71.42882,https://www.openstreetmap.org/way/264249863
+guessed_landmark,way,917348874,Golden Residence,yes,25.6,neighbour,,,9405,51.12376,71.48812,https://www.openstreetmap.org/way/917348874
+guessed_landmark,way,1477798382,ЖК GalaOne,construction,48.0,neighbour,,,4910,51.09929,71.38017,https://www.openstreetmap.org/way/1477798382
+guessed_landmark,way,217676871,Алатау,yes,11.2,neighbour,,,20933,51.15167,71.45122,https://www.openstreetmap.org/way/217676871
+guessed_landmark,way,1087935151,Сайрам,apartments,28.8,neighbour,,,8115,51.16993,71.40191,https://www.openstreetmap.org/way/1087935151
+guessed_landmark,way,166500591,T1 халықаралық терминалы,yes,12.8,neighbour,,,17952,51.02799,71.46309,https://www.openstreetmap.org/way/166500591
+guessed_landmark,way,240909255,“Астана Салтанаты” ТҮК,apartments,25.6,neighbour,,,8824,51.14041,71.41509,https://www.openstreetmap.org/way/240909255
+guessed_landmark,relation,14522598,ЖК Nova City на Туране,apartments,38.4,neighbour,,,5711,51.12427,71.39609,https://www.openstreetmap.org/relation/14522598
+guessed_landmark,way,1102359933,ЖК Nova City на Рыскулбекова,apartments,51.2,neighbour,,,4035,51.15999,71.50176,https://www.openstreetmap.org/way/1102359933
+guessed_landmark,way,1475407678,ЖК Arena Style 2,apartments,54.4,neighbour,,,3784,51.10568,71.39016,https://www.openstreetmap.org/way/1475407678
+guessed_landmark,way,166500593,Ішкі терминал T2,airport_terminal,12.8,neighbour,,,15665,51.02698,71.46056,https://www.openstreetmap.org/way/166500593
+guessed_landmark,way,1424207705,ЖК Inju Ansar,apartments,38.4,neighbour,,,5029,51.12908,71.49961,https://www.openstreetmap.org/way/1424207705
+guessed_landmark,relation,12452601,ЖК Sancy,yes,22.4,neighbour,,,8435,51.10801,71.54005,https://www.openstreetmap.org/relation/12452601
+guessed_landmark,way,1475407677,ЖК Arena city-2,apartments,54.4,neighbour,,,3308,51.10554,71.39179,https://www.openstreetmap.org/way/1475407677
+guessed_landmark,way,1424101925,Megapolis,construction,38.4,neighbour,,,4683,51.11765,71.49414,https://www.openstreetmap.org/way/1424101925
+guessed_landmark,way,1392843747,"Life Park,жилой комплекс",apartments,30.4,neighbour,,,5856,51.11159,71.40611,https://www.openstreetmap.org/way/1392843747
+guessed_landmark,relation,14509989,Номад,apartments,30.4,neighbour,,,5756,51.12397,71.42071,https://www.openstreetmap.org/relation/14509989
+guessed_landmark,way,917348932,ЖК Bravo,yes,25.6,neighbour,,,6590,51.11662,71.47642,https://www.openstreetmap.org/way/917348932
+guessed_landmark,way,1457417609,ЖК Сердце столицы 6 очередь,yes,41.6,neighbour,,,4038,51.10519,71.39576,https://www.openstreetmap.org/way/1457417609
+guessed_landmark,way,1479491294,ЖК Ümit,construction,38.4,neighbour,,,4373,51.12301,71.36632,https://www.openstreetmap.org/way/1479491294
+guessed_landmark,way,1077944426,ЖК Sport City,apartments,32.0,neighbour,,,5216,51.11455,71.40267,https://www.openstreetmap.org/way/1077944426
+guessed_landmark,way,240605387,Солнечный город,yes,28.8,neighbour,,,5770,51.16143,71.49788,https://www.openstreetmap.org/way/240605387
+guessed_landmark,way,1431546752,Jurt,construction,16.0,neighbour,,,10355,51.17085,71.37457,https://www.openstreetmap.org/way/1431546752
+guessed_landmark,way,1390487910,Damu Mall,retail,38.4,neighbour,,,4309,51.11563,71.49223,https://www.openstreetmap.org/way/1390487910
+guessed_landmark,way,919012384,Административное здание,yes,35.2,neighbour,,,4650,51.09494,71.39163,https://www.openstreetmap.org/way/919012384
+guessed_landmark,way,289011352,Изумрудный квартал,yes,22.4,neighbour,,,7298,51.1304,71.4231,https://www.openstreetmap.org/way/289011352
+guessed_landmark,way,1457403341,ЖК Salman City - 2,apartments,48.0,neighbour,,,3315,51.09588,71.38131,https://www.openstreetmap.org/way/1457403341
+guessed_landmark,way,1301848545,Tank Astana,yes,54.4,neighbour,,,2846,51.10089,71.39364,https://www.openstreetmap.org/way/1301848545
+guessed_landmark,relation,8661612,"Деловой Дом ""Алма-Ата""",commercial,33.6,neighbour,,,4570,51.16469,71.44207,https://www.openstreetmap.org/relation/8661612
+guessed_landmark,way,242364773,"Национальный теннисный центр ""Даулет""",yes,16.0,neighbour,,,9542,51.15333,71.4193,https://www.openstreetmap.org/way/242364773
+guessed_landmark,way,917251138,Анвар,yes,36.8,neighbour,,,4142,51.12239,71.40111,https://www.openstreetmap.org/way/917251138
+guessed_landmark,way,425721187,Athletic Center,yes,20.8,neighbour,,,7263,51.08717,71.39482,https://www.openstreetmap.org/way/425721187
+guessed_landmark,way,1484250141,Астана Арена,train_station,62.4,neighbour,,,2406,51.10605,71.409,https://www.openstreetmap.org/way/1484250141
+guessed_landmark,way,1089447321,"ЖК ""Айдидар""",apartments,19.2,neighbour,,,7617,51.11771,71.47956,https://www.openstreetmap.org/way/1089447321
+guessed_landmark,way,1423886755,Tansu,apartments,28.8,neighbour,,,5012,51.1059,71.50113,https://www.openstreetmap.org/way/1423886755
+guessed_landmark,relation,3468477,Қазақстан Республикасы Сыртқы істер министрлігі,yes,32.0,neighbour,,,4504,51.1316,71.43226,https://www.openstreetmap.org/relation/3468477
+guessed_landmark,way,1101023563,ЖК Нур-Аспан,apartments,38.4,neighbour,,,3734,51.12914,71.49506,https://www.openstreetmap.org/way/1101023563
+guessed_landmark,way,1383291292,Қазақстан Республикасы Парламентінің Мәжілісі,government,30.4,neighbour,,,4656,51.12784,71.44133,https://www.openstreetmap.org/way/1383291292
+guessed_landmark,way,1425752334,Greenline. Astra,construction,35.2,neighbour,,,4016,51.13694,71.39479,https://www.openstreetmap.org/way/1425752334
+guessed_landmark,way,1475407672,ЖК Arena Unity 2,apartments,41.6,neighbour,,,3289,51.10745,71.39228,https://www.openstreetmap.org/way/1475407672
+guessed_landmark,way,1087935317,Сапа 2007,apartments,28.8,neighbour,,,4750,51.16772,71.39117,https://www.openstreetmap.org/way/1087935317
+guessed_landmark,way,1530802214,Шафика Чокина ЖК TULGA,apartments,38.4,neighbour,,,3557,51.12042,71.37459,https://www.openstreetmap.org/way/1530802214
+guessed_landmark,way,1475410940,Sezim Qala.Örken,apartments,28.8,neighbour,,,4711,51.11502,71.39177,https://www.openstreetmap.org/way/1475410940
+guessed_landmark,relation,18593393,NOMAD,yes,33.6,neighbour,,,4036,51.11647,71.51649,https://www.openstreetmap.org/relation/18593393
+guessed_landmark,relation,14550063,ЖК College,yes,28.8,neighbour,,,4660,51.14522,71.37491,https://www.openstreetmap.org/relation/14550063
+guessed_landmark,way,1475407674,ЖК Arena Lite,apartments,54.4,neighbour,,,2444,51.10775,71.39087,https://www.openstreetmap.org/way/1475407674
+guessed_landmark,way,1479491293,ЖК Qadam,construction,33.6,neighbour,,,3862,51.12384,71.35956,https://www.openstreetmap.org/way/1479491293
+guessed_landmark,way,917348878,ЖК Salem,apartments,38.4,neighbour,,,3367,51.13795,71.47889,https://www.openstreetmap.org/way/917348878
+guessed_landmark,way,921923762,Ақ мешіт,yes,51.2,neighbour,,,2516,51.15656,71.5166,https://www.openstreetmap.org/way/921923762
+guessed_landmark,way,1431546749,Akan City,construction,38.4,neighbour,,,3333,51.16903,71.36973,https://www.openstreetmap.org/way/1431546749
+guessed_landmark,relation,14509992,ЖК Sport Towers,apartments,41.6,neighbour,,,3028,51.10479,71.39754,https://www.openstreetmap.org/relation/14509992
+guessed_landmark,way,1553107067,Gauhartas 38A,apartments,48.0,neighbour,,,2594,51.10026,71.38195,https://www.openstreetmap.org/way/1553107067
+guessed_landmark,way,1553107108,Gauhartas 38/1,apartments,48.0,neighbour,,,2592,51.10095,71.38316,https://www.openstreetmap.org/way/1553107108
+guessed_landmark,way,1076838441,ЖК Nova City на Туране,apartments,38.4,neighbour,,,3149,51.12534,71.39882,https://www.openstreetmap.org/way/1076838441
+guessed_landmark,way,1475402308,Helsinki,apartments,28.8,neighbour,,,4195,51.1108,71.50406,https://www.openstreetmap.org/way/1475402308
+guessed_landmark,way,917348929,Қ.Қуанышбаев атындағы Мемлекеттік академиялық қазақ музыкалық-драма театры,yes,16.0,neighbour,,,7465,51.12051,71.47997,https://www.openstreetmap.org/way/917348929
+guessed_landmark,way,915690898,Sauran,retail,28.8,neighbour,,,4124,51.11844,71.41619,https://www.openstreetmap.org/way/915690898
+guessed_landmark,relation,3246278,Қалалық жедел медициналық жәрдем станциясы,yes,35.2,neighbour,,,3373,51.16107,71.49844,https://www.openstreetmap.org/relation/3246278
+guessed_landmark,way,1475410928,Arena Vista,construction,28.8,neighbour,,,4107,51.10898,71.39075,https://www.openstreetmap.org/way/1475410928
+guessed_landmark,way,916153705,Dopșý Arena,yes,38.4,neighbour,,,3019,51.13029,71.36971,https://www.openstreetmap.org/way/916153705
+guessed_landmark,way,1475412153,ЖК Capital Park Vector,construction,38.4,neighbour,,,3015,51.09958,71.44683,https://www.openstreetmap.org/way/1475412153
+guessed_landmark,way,428784997,Astana Park Hotel,yes,32.0,neighbour,,,3583,51.1568,71.41537,https://www.openstreetmap.org/way/428784997
+guessed_landmark,way,919012412,Мечта,yes,32.0,neighbour,,,3540,51.132,71.37152,https://www.openstreetmap.org/way/919012412
+guessed_landmark,way,1475409325,ЖК Horizon,construction,28.8,neighbour,,,3920,51.11306,71.38807,https://www.openstreetmap.org/way/1475409325
+guessed_landmark,way,1425752349,Greenline. Velora,construction,30.4,neighbour,,,3653,51.1358,71.388,https://www.openstreetmap.org/way/1425752349
+guessed_landmark,way,1430229103,Қабылдау үйі,yes,25.6,neighbour,,,4250,51.12122,71.45037,https://www.openstreetmap.org/way/1430229103
+guessed_landmark,way,424923382,Тұңғыш Президент Кітапханасы,yes,20.8,neighbour,,,5224,51.11635,71.44288,https://www.openstreetmap.org/way/424923382
+guessed_landmark,way,523945962,Национальный космический центр,commercial,9.6,neighbour,,,11319,51.07692,71.38186,https://www.openstreetmap.org/way/523945962
+guessed_landmark,way,1089059370,ЖК Евразия,apartments,30.4,neighbour,,,3559,51.14718,71.47796,https://www.openstreetmap.org/way/1089059370
+guessed_landmark,way,240605385,Солнечный город-2,yes,28.8,neighbour,,,3700,51.16098,71.49668,https://www.openstreetmap.org/way/240605385
+guessed_landmark,way,916153757,BI City Seoul блок H,apartments,28.8,neighbour,,,3650,51.13014,71.397,https://www.openstreetmap.org/way/916153757
+guessed_landmark,way,419217726,Национальный университет обороны Республики Казахстан,university,9.6,neighbour,,,10869,51.07813,71.39182,https://www.openstreetmap.org/way/419217726
+guessed_landmark,way,1479592251,ЖК Hanzada,construction,28.8,neighbour,,,3575,51.14753,71.35862,https://www.openstreetmap.org/way/1479592251
+guessed_landmark,way,1424121666,ЖК Baimura 2,apartments,28.8,neighbour,,,3552,51.12618,71.37814,https://www.openstreetmap.org/way/1424121666
+guessed_landmark,way,1087935126,Авангард,yes,28.8,neighbour,,,3514,51.16824,71.40564,https://www.openstreetmap.org/way/1087935126
+guessed_landmark,way,1479585654,ЖК Ayala,construction,38.4,neighbour,,,2595,51.1269,71.36863,https://www.openstreetmap.org/way/1479585654
+guessed_landmark,way,1530050670,Санкт-Петербург,office,33.6,neighbour,,,2895,51.12446,71.43613,https://www.openstreetmap.org/way/1530050670
+guessed_landmark,way,1038944643,Атмосфера,apartments,30.4,neighbour,,,3199,51.142,71.36923,https://www.openstreetmap.org/way/1038944643
+guessed_landmark,way,428784866,Тұран 1,commercial,28.8,neighbour,,,3377,51.15536,71.40996,https://www.openstreetmap.org/way/428784866
+guessed_landmark,way,1117038176,ТЦ 25,industrial,3.2,neighbour,,,30334,51.13863,71.57665,https://www.openstreetmap.org/way/1117038176
+guessed_landmark,way,1479585647,Ózen Fitness,yes,38.4,neighbour,,,2482,51.12529,71.37365,https://www.openstreetmap.org/way/1479585647
+guessed_landmark,way,1425752347,Greenline. Silva,construction,32.0,neighbour,,,2873,51.13795,71.38791,https://www.openstreetmap.org/way/1425752347
+guessed_landmark,way,1424658342,Evolution-2,apartments,22.4,neighbour,,,4042,51.12965,71.40147,https://www.openstreetmap.org/way/1424658342
+guessed_landmark,way,1475407671,ЖК Arena Unity 1,apartments,28.8,neighbour,,,3138,51.10723,71.39486,https://www.openstreetmap.org/way/1475407671
+guessed_landmark,way,578443245,ЖК Promenade Expo,apartments,27.2,neighbour,,,3266,51.09199,71.42649,https://www.openstreetmap.org/way/578443245
+guessed_landmark,way,1064067918,"Sezim Qala. Senim 2 очередь, квартал",yes,30.4,neighbour,,,2917,51.1115,71.39474,https://www.openstreetmap.org/way/1064067918
+guessed_landmark,way,918112860,Small,yes,16.0,neighbour,,,5535,51.14896,71.37056,https://www.openstreetmap.org/way/918112860
+guessed_landmark,way,1295423841,ЖК GreenLine.Headliner Exclusive,apartments,28.8,neighbour,,,3073,51.13401,71.39851,https://www.openstreetmap.org/way/1295423841
+guessed_landmark,way,577099472,Ырыскелді Қажы мешіті,mosque,38.4,neighbour,,,2280,51.16542,71.37812,https://www.openstreetmap.org/way/577099472
+guessed_landmark,way,1425752342,Greenline. Verda,construction,30.4,neighbour,,,2873,51.13682,71.38733,https://www.openstreetmap.org/way/1425752342
+guessed_landmark,way,1088182038,ЖК Flagman,apartments,38.4,neighbour,,,2263,51.16086,71.39957,https://www.openstreetmap.org/way/1088182038
+guessed_landmark,way,915770487,Арнау-11,apartments,27.2,neighbour,,,3161,51.09654,71.44886,https://www.openstreetmap.org/way/915770487
+guessed_landmark,relation,8719060,"ЖК ""Ак Шанырак""",apartments,12.8,neighbour,,,6650,51.13299,71.46036,https://www.openstreetmap.org/relation/8719060
+guessed_landmark,way,1064067917,"Sezim Qala. Senim 3 очередь, квартал",yes,28.8,neighbour,,,2917,51.11174,71.39318,https://www.openstreetmap.org/way/1064067917
+guessed_landmark,way,1064067919,"Sezim Qala. Senim 1 очередь, квартал",yes,28.8,neighbour,,,2895,51.11125,71.3963,https://www.openstreetmap.org/way/1064067919
+guessed_landmark,way,506039301,Қамал-2,apartments,25.6,neighbour,,,3250,51.09532,71.44218,https://www.openstreetmap.org/way/506039301
+guessed_landmark,way,1424115296,ЖК Landmark Gold,construction,27.2,neighbour,,,3050,51.1257,71.41917,https://www.openstreetmap.org/way/1424115296
+guessed_landmark,way,1443454476,Туран 43-5,residential,35.2,neighbour,,,2336,51.12423,71.40048,https://www.openstreetmap.org/way/1443454476
+guessed_landmark,way,1062344472,Small,yes,38.4,neighbour,,,2136,51.09069,71.45615,https://www.openstreetmap.org/way/1062344472
+guessed_landmark,way,1190550031,Sardar City-2,apartments,33.6,neighbour,,,2428,51.11039,71.52572,https://www.openstreetmap.org/way/1190550031
+guessed_landmark,way,1430345312,Студенческий Дом ЕНУ,dormitory,25.6,neighbour,,,3161,51.12171,71.4919,https://www.openstreetmap.org/way/1430345312
+guessed_landmark,way,1424659296,Tamos La Vie School,construction,22.4,neighbour,,,3549,51.13014,71.46081,https://www.openstreetmap.org/way/1424659296
+guessed_landmark,way,1430345314,Level,construction,25.6,neighbour,,,3096,51.11997,71.49557,https://www.openstreetmap.org/way/1430345314
+guessed_landmark,relation,3466338,Транспорт Тауэр,yes,19.2,neighbour,,,4052,51.13136,71.4165,https://www.openstreetmap.org/relation/3466338
+guessed_landmark,way,1475409330,ЖК Safia,apartments,28.8,neighbour,,,2669,51.10951,71.38658,https://www.openstreetmap.org/way/1475409330
+guessed_landmark,way,1479592250,Jetour Allur,yes,30.4,neighbour,,,2510,51.14488,71.365,https://www.openstreetmap.org/way/1479592250
+guessed_landmark,way,237347726,Якитория,yes,28.8,neighbour,,,2601,51.14329,71.40999,https://www.openstreetmap.org/way/237347726
+guessed_landmark,way,1190550030,Sardar City,apartments,33.6,neighbour,,,2160,51.10996,71.52443,https://www.openstreetmap.org/way/1190550030
+guessed_landmark,way,424894616,Hyundai Premium Astana,yes,17.6,neighbour,,,4106,51.1189,71.41012,https://www.openstreetmap.org/way/424894616
+guessed_landmark,way,1425752337,Greenline. Sakura,construction,33.6,neighbour,,,2117,51.13544,71.39465,https://www.openstreetmap.org/way/1425752337
+guessed_landmark,way,1475409328,ЖК Shugyla,apartments,33.6,neighbour,,,2103,51.11129,71.38744,https://www.openstreetmap.org/way/1475409328
+guessed_landmark,way,1479585639,ЖК Delta 3,apartments,33.6,neighbour,,,2084,51.12632,71.36557,https://www.openstreetmap.org/way/1479585639
+guessed_landmark,way,608123345,World Class,yes,30.4,neighbour,,,2264,51.10874,71.4231,https://www.openstreetmap.org/way/608123345
+guessed_landmark,way,1058459685,ЖК GreenLine.Headliner,apartments,28.8,neighbour,,,2374,51.13163,71.3991,https://www.openstreetmap.org/way/1058459685
+guessed_landmark,way,236541574,1 павильон,hangar,12.8,neighbour,,,5269,51.0369,71.47721,https://www.openstreetmap.org/way/236541574
+guessed_landmark,way,454857501,Alem.ai,office,9.6,neighbour,,,6933,51.08926,71.41625,https://www.openstreetmap.org/way/454857501
+guessed_landmark,way,578443247,ЖК Promenade Expo,apartments,25.6,neighbour,,,2565,51.09282,71.42714,https://www.openstreetmap.org/way/578443247
+guessed_landmark,way,1430333629,Медресе,construction,32.0,neighbour,,,2038,51.13529,71.47181,https://www.openstreetmap.org/way/1430333629
+guessed_landmark,way,1433402646,SF,yes,30.4,neighbour,,,2138,51.14155,71.3835,https://www.openstreetmap.org/way/1433402646
+guessed_landmark,way,917790758,ЖК Эльбрус,apartments,20.8,neighbour,,,3109,51.1092,71.5406,https://www.openstreetmap.org/way/917790758
+guessed_landmark,way,1424658343,Evolution-3,apartments,17.6,neighbour,,,3563,51.12844,71.40096,https://www.openstreetmap.org/way/1424658343
+guessed_landmark,way,242613835,Astana Music Hall,yes,20.8,neighbour,,,2960,51.13122,71.45661,https://www.openstreetmap.org/way/242613835
+guessed_landmark,way,1478765467,ЖК ŪIA.DARYN,apartments,28.8,neighbour,,,2118,51.10484,71.3533,https://www.openstreetmap.org/way/1478765467
+guessed_landmark,way,1478765469,ЖК ŪIA.DARYN блок Е,apartments,28.8,neighbour,,,2118,51.10544,71.35179,https://www.openstreetmap.org/way/1478765469
+guessed_landmark,way,1425752346,Greenline.Aurora 2,construction,28.8,neighbour,,,2018,51.13408,71.38848,https://www.openstreetmap.org/way/1425752346
+guessed_landmark,way,918112813,Нұрлы Орда БЦ,yes,27.2,neighbour,,,2077,51.13984,71.41303,https://www.openstreetmap.org/way/918112813
+guessed_landmark,way,230361895,NCOC,commercial,22.4,neighbour,,,2503,51.13109,71.41852,https://www.openstreetmap.org/way/230361895
+guessed_landmark,way,240391753,ТЦ Казына,yes,16.0,neighbour,,,3457,51.16349,71.43004,https://www.openstreetmap.org/way/240391753
+guessed_landmark,way,1383011542,Sana sports,pavilion,9.6,neighbour,,,5673,51.15451,71.46329,https://www.openstreetmap.org/way/1383011542
+guessed_landmark,way,240376641,Ажар,yes,19.2,neighbour,,,2773,51.17519,71.43355,https://www.openstreetmap.org/way/240376641
+guessed_landmark,way,1538969106,"Manar, жилой комплекс  Улица Александр Сызганов, 1/3",apartments,17.6,neighbour,,,2936,51.07166,71.42459,https://www.openstreetmap.org/way/1538969106
+guessed_landmark,way,1355004722,Koktal,yes,9.6,neighbour,,,5313,51.18121,71.379,https://www.openstreetmap.org/way/1355004722
+guessed_landmark,way,1100946653,Қазақстан мұсылмандары діни басқармасы,office,14.4,neighbour,,,3424,51.12926,71.47522,https://www.openstreetmap.org/way/1100946653
+guessed_landmark,way,240376645,ТД Окан Мерей,yes,16.0,neighbour,,,2991,51.16921,71.42989,https://www.openstreetmap.org/way/240376645
+guessed_landmark,way,1430317359,Vivaldi-2,apartments,14.4,neighbour,,,3320,51.14009,71.45509,https://www.openstreetmap.org/way/1430317359
+guessed_landmark,way,917236999,Конституциялық сот,government,14.4,neighbour,,,3241,51.11926,71.43404,https://www.openstreetmap.org/way/917236999
+guessed_landmark,way,919012407,Tamos Space School,school,9.6,neighbour,,,4721,51.07986,71.377,https://www.openstreetmap.org/way/919012407
+guessed_landmark,way,576604732,Wyndham Garden Astana,hotel,14.4,neighbour,,,3142,51.08224,71.40754,https://www.openstreetmap.org/way/576604732
+guessed_landmark,way,235846754,Лексус Центр,yes,17.6,neighbour,,,2519,51.11941,71.41057,https://www.openstreetmap.org/way/235846754
+guessed_landmark,way,320842136,Big Шанхай ТД,retail,3.2,neighbour,,,13610,51.20193,71.49069,https://www.openstreetmap.org/way/320842136
+guessed_landmark,relation,14518382,Алтын-Арна,apartments,20.8,neighbour,,,2061,51.09764,71.42873,https://www.openstreetmap.org/relation/14518382
+tag_vs_levels,way,425997755,7 континент ТЦ,yes,18.0,tag,18,2,2251,51.16561,71.43301,https://www.openstreetmap.org/way/425997755
+guessed_landmark,way,1424091433,Tamasha 2,apartments,14.4,neighbour,,,2616,51.14237,71.45975,https://www.openstreetmap.org/way/1424091433
+guessed_landmark,way,333552867,Целингидромаш,yes,11.2,neighbour,,,3331,51.17128,71.43391,https://www.openstreetmap.org/way/333552867
+guessed_landmark,way,1337323101,Spar,retail,12.8,neighbour,,,2893,51.1652,71.42963,https://www.openstreetmap.org/way/1337323101
+guessed_landmark,way,240921097,Паралимпийский тренировочный центр,yes,9.6,neighbour,,,3834,51.14895,71.39566,https://www.openstreetmap.org/way/240921097
+guessed_landmark,way,429118853,"ЖК ""Миланский квартал""",apartments,12.8,neighbour,,,2678,51.14227,71.44595,https://www.openstreetmap.org/way/429118853
+guessed_landmark,way,1089701451,Block 3,university,16.0,neighbour,,,2123,51.09093,71.40015,https://www.openstreetmap.org/way/1089701451
+guessed_landmark,way,1089701452,Block 5,university,16.0,neighbour,,,2122,51.09103,71.39923,https://www.openstreetmap.org/way/1089701452
+guessed_landmark,way,1089701453,Block 7,university,16.0,neighbour,,,2122,51.09116,71.39833,https://www.openstreetmap.org/way/1089701453
+guessed_landmark,way,318843397,Әскери кафедра корпусы,university,12.8,neighbour,,,2626,51.18701,71.41082,https://www.openstreetmap.org/way/318843397
+guessed_landmark,way,108292460,Республикалық диагностикалық орталық,yes,6.4,neighbour,,,5064,51.12579,71.40806,https://www.openstreetmap.org/way/108292460
+guessed_landmark,way,240300574,ЖК Эверест,apartments,9.6,neighbour,,,3221,51.17512,71.45099,https://www.openstreetmap.org/way/240300574
+guessed_landmark,relation,8710658,ЖК Ашык Аспан,apartments,11.2,neighbour,,,2715,51.14284,71.46926,https://www.openstreetmap.org/relation/8710658
+tag_vs_levels,way,240391710,Koko Bar,retail,13.0,tag,13,2,2298,51.16368,71.43156,https://www.openstreetmap.org/way/240391710
+guessed_landmark,way,917478480,Comfort Hotel Astana,yes,11.2,neighbour,,,2646,51.14672,71.42539,https://www.openstreetmap.org/way/917478480
+guessed_landmark,way,236541579,3 павильон,hangar,12.8,neighbour,,,2285,51.03778,71.47584,https://www.openstreetmap.org/way/236541579
+guessed_landmark,way,236541576,2 павильон,hangar,12.8,neighbour,,,2268,51.03753,71.47625,https://www.openstreetmap.org/way/236541576
+guessed_landmark,way,1431634818,Geely,yes,12.8,neighbour,,,2237,51.07319,71.39426,https://www.openstreetmap.org/way/1431634818
+guessed_landmark,way,236541581,4 павильон,hangar,12.8,neighbour,,,2176,51.03804,71.47542,https://www.openstreetmap.org/way/236541581
+guessed_landmark,relation,14509990,Volkswagen,yes,9.6,neighbour,,,2727,51.07373,71.39259,https://www.openstreetmap.org/relation/14509990
+guessed_landmark,relation,19245389,Многопрофильный медицинский центр,hospital,3.2,neighbour,,,8152,51.16426,71.60776,https://www.openstreetmap.org/relation/19245389
+guessed_landmark,way,419217650,Здание УВД,yes,12.8,neighbour,,,2008,51.08821,71.42133,https://www.openstreetmap.org/way/419217650
+guessed_landmark,way,426120436,ЖК Гарант,apartments,9.6,neighbour,,,2677,51.18146,71.43867,https://www.openstreetmap.org/way/426120436
+guessed_landmark,way,1077903074,ЖК Рио-де-Жанейро,apartments,8.0,neighbour,,,3110,51.17231,71.35531,https://www.openstreetmap.org/way/1077903074
+guessed_landmark,way,1431634823,Audi,yes,9.6,neighbour,,,2265,51.07542,71.38981,https://www.openstreetmap.org/way/1431634823
+guessed_landmark,way,1104400242,ЖК Рио-де-Жанейро,apartments,8.0,neighbour,,,2668,51.17325,71.35594,https://www.openstreetmap.org/way/1104400242
+guessed_landmark,way,1431634822,Porsche,yes,9.6,neighbour,,,2099,51.07505,71.39037,https://www.openstreetmap.org/way/1431634822
+guessed_landmark,way,1086005682,Участковый пункт полиции №71,yes,8.0,neighbour,,,2444,51.20211,71.32813,https://www.openstreetmap.org/way/1086005682
+guessed_landmark,way,1077903075,ЖК Рио-де-Жанейро,apartments,6.4,neighbour,,,3044,51.17342,71.35494,https://www.openstreetmap.org/way/1077903075
+guessed_landmark,way,24805327,Астана,transportation,3.2,neighbour,,,5883,51.19564,71.40901,https://www.openstreetmap.org/way/24805327
+guessed_landmark,way,918592054,ЖК Отау,yes,6.4,neighbour,,,2876,51.12931,71.55591,https://www.openstreetmap.org/way/918592054
+guessed_landmark,way,262348687,Шанхай,retail,3.2,neighbour,,,4880,51.2017,71.48544,https://www.openstreetmap.org/way/262348687
+guessed_landmark,way,259043617,Специализированный ЦОН №1,yes,4.8,neighbour,,,2562,51.20767,71.31849,https://www.openstreetmap.org/way/259043617
+guessed_landmark,way,1076838446,ЖК Алтын Шар 2,apartments,3.2,neighbour,,,3396,51.12135,71.40026,https://www.openstreetmap.org/way/1076838446
+guessed_landmark,way,1431748355,ЖК Abai Joly 3,construction,3.2,neighbour,,,3240,51.16475,71.39478,https://www.openstreetmap.org/way/1431748355
+guessed_landmark,way,926696508,Школа №43,school,3.2,neighbour,,,3175,51.11808,71.64717,https://www.openstreetmap.org/way/926696508
+tag_vs_levels,way,1340546069,,roof,7.0,tag,7,1,438,51.17262,71.42603,https://www.openstreetmap.org/way/1340546069
+tag_vs_levels,way,1340546068,Qazaq Oil,retail,7.0,tag,7,1,421,51.17263,71.42628,https://www.openstreetmap.org/way/1340546068
+tag_vs_levels,way,1333795504,Coffee Original,commercial,7.0,tag,7,1,233,51.1662,71.42673,https://www.openstreetmap.org/way/1333795504
+tag_vs_levels,way,241226078,,yes,7.0,tag,7,1,220,51.16516,71.43934,https://www.openstreetmap.org/way/241226078
+tag_vs_levels,way,1333795505,Додо Пицца,commercial,7.0,tag,7,1,214,51.16691,71.42654,https://www.openstreetmap.org/way/1333795505
