@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 from functools import lru_cache
 from typing import Annotated
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.config import CACHE_DIR, CRS, GRAPH_RADIUS, LAT, LON, TZ, today
@@ -32,6 +35,20 @@ from backend.core.solar import LOW_SUN_MINUTES, daylight_times
 # date the export has not covered gets instead.
 
 app = FastAPI()
+
+
+@app.exception_handler(RequestValidationError)
+async def refuse_without_echo(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """The usual 422, minus the copy of what the caller sent.
+
+    FastAPI's own handler echoes each bad value back under "input". When that
+    value is NaN or infinity -- exactly what the coordinate check refuses --
+    it cannot be written as JSON, and the refusal itself crashed into a 500.
+    "ctx" goes too: it holds the raised exception object.
+    """
+    errors = [{k: v for k, v in error.items() if k not in ("input", "ctx")}
+              for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 # How far from today a caller may ask for. A distinct date no longer costs a
 # citywide union -- a miss is a refusal now -- so this bounds tidiness rather
@@ -63,6 +80,23 @@ class WalkRequest(DateRequest):
 
     origin: tuple[float, float]
     destination: tuple[float, float]
+
+    @field_validator("origin", "destination")
+    @classmethod
+    def on_the_globe(cls, value: tuple[float, float]) -> tuple[float, float]:
+        # Pydantic's float takes NaN and infinity, and so does Python's JSON
+        # reader. A NaN used to reach `snap`, where every distance is NaN,
+        # argmin picks the first node, and `NaN > MAX_SNAP_M` is False -- so
+        # the walk quietly started from node 0. isfinite first, because every
+        # comparison with NaN is False and a range check alone lets it through.
+        lat, lon = value
+        if not (math.isfinite(lat) and math.isfinite(lon)):
+            raise ValueError("coordinates must be finite numbers")
+        if not -90 <= lat <= 90:
+            raise ValueError("latitude (the first number) must be between -90 and 90")
+        if not -180 <= lon <= 180:
+            raise ValueError("longitude (the second number) must be between -180 and 180")
+        return value
 
 
 class PreferenceRequest(DateRequest):

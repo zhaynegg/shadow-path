@@ -107,6 +107,41 @@ def test_hour_outside_the_day_is_rejected(hour):
         RouteRequest(**valid_request(hour=hour))
 
 
+IMPOSSIBLE_POINTS = [
+    (float("nan"), 71.47),
+    (51.16, float("nan")),
+    (float("inf"), 71.47),
+    (51.16, float("-inf")),
+    (95.0, 71.47),
+    (-90.5, 71.47),
+    (51.16, 200.0),
+    (51.16, -180.5),
+]
+
+
+@pytest.mark.parametrize("end", ["origin", "destination"])
+@pytest.mark.parametrize("point", IMPOSSIBLE_POINTS)
+def test_impossible_coordinates_are_rejected(end, point):
+    """NaN used to pass validation and snap to the first node in the table."""
+    with pytest.raises(ValidationError):
+        RouteRequest(**valid_request(**{end: point}))
+
+
+def test_nan_in_the_json_body_is_a_client_error():
+    """Python's JSON reader accepts the bare token NaN, so check the wire too."""
+    body = ('{"origin": [NaN, NaN], "destination": [51.17, 71.43], '
+            f'"date": "{today()}", "hour": 13, "minute": 0}}')
+    response = TestClient(app).post(
+        "/api/route", content=body, headers={"content-type": "application/json"})
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("point", [(90.0, 180.0), (-90.0, -180.0)])
+def test_the_edges_of_the_globe_are_still_coordinates(point):
+    RouteRequest(**valid_request(origin=point))
+
+
 def test_health_reports_ok():
     """Cheap, and not trivial: building the client imports main.py top to
     bottom, so a broken import or a bad decorator fails here rather than at
