@@ -1,89 +1,59 @@
-# React + TypeScript + Vite
+# Shadow Path frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The map and route planner, built with React, TypeScript, Vite and MapLibre GL JS. For what the project does, how to get the data and how to run the backend, see the [main README](../README.md).
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run these from this folder:
 
-## React Compiler
+| Command | What it does |
+| --- | --- |
+| `npm ci` | Install exactly the versions in `package-lock.json` |
+| `npm run dev` | Dev server on [localhost:5173](http://localhost:5173); `/api` is proxied to the backend on port 8000 |
+| `npm test` | Unit tests with Vitest |
+| `npm run lint` | ESLint |
+| `npm run build` | Typecheck, then a production bundle in `dist/` |
+| `npm run preview` | Serve `dist/` the way production does. Check map changes here too: MapLibre's worker is bundled separately and can break only in a production build |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Without the nightly shadow bundle in `public/shadows/`, the map still draws but shows no shadows, and routes are unavailable. Without the backend running, the panel says the routing service is offline.
 
-## Expanding the ESLint configuration
+## Where things are
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+  App.tsx                 Checks the backend is up, then shows the map
+  components/
+    MapView.tsx           Owns the MapLibre map: points, markers, highlights, layout
+    RoutePoints.tsx       The From / To rows
+    DepartureControls.tsx "Leaving now" and the time slider
+    RouteSummary.tsx      The suggested route against the shortest one
+    DeparturePlanner.tsx  Chart comparing departures across the day
+    PreferenceCard.tsx    Why the walk favours sun, shade or neither
+    controls/             Search box, locate button, time slider
+  hooks/
+    useBackend.ts         One hook per backend question: manifest, clock, preference, route, day scan
+  api/
+    client.ts             Typed requests to the API and the shadow manifest
+    geocode.ts            Place search over public/search-index.json
+  lib/
+    mapStyle.ts           Every map source and layer, and their drawing order
+    stamps.ts             Shadow times and Astana's clock
+    treeLayers.ts         Permanent tree crowns
+    placeLayers.ts, placeIcons.ts, mapPlaces.ts   Place icons and labels
+    footprint.ts          Picks one building out of a vector tile
+    locate.ts             Device location and how far it can be trusted
+    departures.ts, format.ts   Numbers and chart arithmetic for the panel
+public/
+  my_area.pmtiles         Basemap
+  tree-canopy.pmtiles     Tree crowns, rebuilt by backend/scripts/export_tree_tiles.py
+  search-index.json       Place names for search
+  shadows/                Nightly shadow tiles and index.json (not committed)
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Things to know before changing code
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-
-
-<!-- Things I need to know everytime -->
-
-
-<!-- When the shadow layers added do not forget to add labels on top of the shadows -->
-<!-- layers: [
-  ...layers('protomaps', GRAYSCALE),                              // base, no labels
-  ...yourShadowAndRouteLayers,
-  ...layers('protomaps', GRAYSCALE, { labelsOnly: true, lang: 'ru' }),  // labels last
-] -->
-
-<!-- Fonts are taken from the website. Download them and point to local folder before deploying -->
+- **Answers are tagged with their question.** Every backend answer is stored with a key built from the points, date and time it was asked about, and is shown only while that key still matches. A slow answer for an old question then can't replace a newer one. See `useRoute` in `hooks/useBackend.ts`.
+- **Shadows are drawn under buildings.** A shadow polygon contains the building that cast it, so the order in `lib/mapStyle.ts` matters. `mapStyle.test.ts` checks it.
+- **Canopy opacity must match the backend.** `CANOPY_OPACITY` in `lib/mapStyle.ts` is the same factor as in `backend/src/backend/core/trees.py`. Change both or neither.
+- **The canopy credit is a licence requirement.** The Meta/WRI data is CC BY 4.0, so every source built from it carries `CANOPY_CREDIT`.
+- **Bundling:** `vite.config.ts` puts MapLibre, React and other libraries in their own files, so a deploy that changes only app code doesn't make returning visitors download the map library again.
