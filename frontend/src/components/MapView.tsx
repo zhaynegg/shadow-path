@@ -23,6 +23,7 @@ import {
 } from '../lib/mapStyle'
 import { sunPosition } from '../lib/sun'
 import { ViewControl } from '../lib/viewControl'
+import { decodeWalk, encodeWalk } from '../lib/shareLink'
 import {
     DEBOUNCE_MS, useConditions, useDayScan, useDepartureTime, useManifest, useRoute,
 } from '../hooks/useBackend'
@@ -53,14 +54,47 @@ const SEARCH_ZOOM = 15
 maplibregl.setWorkerUrl(mapWorkerUrl)
 maplibregl.addProtocol('pmtiles', protocol.tile)
 
+// Show the whole walk, with room for the panels standing over the map.
+function frameWalk(map: maplibregl.Map, picked: LatLon[]) {
+    // Room for the panels standing over the map on three sides, but
+    // never more than the map can spare. Asking for 330px of clearance
+    // on each side of an 800px window leaves 140 for the walk, and
+    // maplibre answers by zooming out to the whole oblast -- a 2 km
+    // walk drawn at 5 km to the centimetre.
+    const box = map.getContainer()
+    const vert = Math.min(90, box.clientHeight * 0.15)
+    const mobile = box.clientWidth <= 720
+
+    // Extended rather than written as a pair. fitBounds reads a bare
+    // array as [south-west, north-east], so handing it the two points
+    // in the order they were picked inverts the box whenever the
+    // destination lies west or south of the start -- and an inverted
+    // box is one that wraps the planet, which maplibre duly fits by
+    // zooming out to the whole oblast.
+    const bounds = new maplibregl.LngLatBounds()
+    for (const [lat, lon] of picked) bounds.extend([lon, lat])
+
+    map.fitBounds(bounds, {
+        padding: mobile
+            ? { top: Math.min(90, box.clientHeight * 0.15), bottom: box.clientHeight * 0.43, left: 32, right: 32 }
+            : { top: vert, bottom: vert, left: Math.min(400, box.clientWidth * 0.42), right: 64 },
+        maxZoom: SEARCH_ZOOM,
+    })
+}
+
 function MapView() {
     const containerRef = useRef<HTMLDivElement>(null)
     const mapRef = useRef<maplibregl.Map | null>(null)
     const summaryRef = useRef<HTMLDivElement>(null)
     const mobileResultRef = useRef<string | null>(null)
 
+    // A walk somebody sent, read once from the address. Read in a state
+    // initialiser rather than at module load, so a test or a second mount reads
+    // the address as it is then.
+    const [shared] = useState(() => decodeWalk(window.location.hash))
+
     const { manifest, initialTime, error: manifestError } = useManifest()
-    const departure = useDepartureTime(manifest)
+    const departure = useDepartureTime(manifest, shared.at)
     const time = departure.time
     const [choosingTime, setChoosingTime] = useState(false)
 
@@ -68,8 +102,16 @@ function MapView() {
     // nothing while it is off -- see THREE_D_LAYERS.
     const [threeD, setThreeD] = useState(false)
     const viewControlRef = useRef<ViewControl | null>(null)
-    const [points, setPoints] = useState<LatLon[]>([])
-    const [placeNames, setPlaceNames] = useState<Partial<Record<string, string>>>({})
+    // True once the map has loaded its style. Every effect below that draws on
+    // the map waits for it and runs again when it turns true: state that is
+    // already set when the map arrives -- a walk opened from a link, a route
+    // that came back first -- is drawn then, instead of never.
+    const [mapReady, setMapReady] = useState(false)
+    const [points, setPoints] = useState<LatLon[]>(shared.points)
+    const [placeNames, setPlaceNames] = useState<Partial<Record<string, string>>>(shared.names)
+    // Tagged with the link it is about, so it disappears by itself the moment
+    // the walk changes -- the same idea as the answers in hooks/useBackend.ts.
+    const [shareNote, setShareNote] = useState<{ link: string, text: string } | null>(null)
 
     // What the locate button last did, or null if it has nothing to say.
     const [located, setLocated] = useState<Located | null>(null)
@@ -82,6 +124,26 @@ function MapView() {
     const preference = plan?.preference ?? conditions.preference
 
     const times = sliderTimes(manifest)
+
+    // Keep the address describing the walk on screen, so whatever is in the
+    // address bar can be sent as it is. replaceState, not pushState: every
+    // click is not a page the Back button should step through.
+    const linkedAt = departure.mode === 'planned' ? time : null
+    const link = encodeWalk({ points, at: linkedAt, names: placeNames })
+    useEffect(() => {
+        if (link === window.location.hash) return
+        history.replaceState(null, '', link || window.location.pathname + window.location.search)
+    }, [link])
+
+    const shareWalk = () => {
+        const fallback = () => setShareNote({ link, text: 'Copy the address from the address bar to share this walk.' })
+        // The clipboard needs a secure page and the user's permission. Where
+        // it is refused, the address bar already holds the same link.
+        if (!navigator.clipboard) return fallback()
+        navigator.clipboard.writeText(window.location.href)
+            .then(() => setShareNote({ link, text: 'Link copied. Anyone who opens it sees this walk.' }))
+            .catch(fallback)
+    }
 
     // A route is asked for on the manifest's date, so without a manifest no
     // request is ever made -- and the summary used to show "Finding your
@@ -106,30 +168,7 @@ function MapView() {
         if (!map) return
 
         if (picked.length === 2) {
-            // Room for the panels standing over the map on three sides, but
-            // never more than the map can spare. Asking for 330px of clearance
-            // on each side of an 800px window leaves 140 for the walk, and
-            // maplibre answers by zooming out to the whole oblast -- a 2 km
-            // walk drawn at 5 km to the centimetre.
-            const box = map.getContainer()
-            const vert = Math.min(90, box.clientHeight * 0.15)
-            const mobile = box.clientWidth <= 720
-
-            // Extended rather than written as a pair. fitBounds reads a bare
-            // array as [south-west, north-east], so handing it the two points
-            // in the order they were picked inverts the box whenever the
-            // destination lies west or south of the start -- and an inverted
-            // box is one that wraps the planet, which maplibre duly fits by
-            // zooming out to the whole oblast.
-            const bounds = new maplibregl.LngLatBounds()
-            for (const [lat, lon] of picked) bounds.extend([lon, lat])
-
-            map.fitBounds(bounds, {
-                padding: mobile
-                    ? { top: Math.min(90, box.clientHeight * 0.15), bottom: box.clientHeight * 0.43, left: 32, right: 32 }
-                    : { top: vert, bottom: vert, left: Math.min(400, box.clientWidth * 0.42), right: 64 },
-                maxZoom: SEARCH_ZOOM,
-            })
+            frameWalk(map, picked)
         } else {
             map.flyTo({
                 center: [point[1], point[0]],
@@ -198,7 +237,7 @@ function MapView() {
         // The shadow layers arrive with the manifest, and getLayer is undefined
         // until the style holding them has loaded. Until then the style is
         // already showing the stamp it was built around -- nothing to correct.
-        if (!map || !manifest?.times.length) return
+        if (!map || !mapReady || !manifest?.times.length) return
         if (!map.getLayer(shadowLayer(manifest.times[0]))) return
 
         const timer = setTimeout(() => {
@@ -212,20 +251,20 @@ function MapView() {
 
         // A drag across the slider passes through stamps nobody stops on.
         return () => clearTimeout(timer)
-    }, [time, manifest])
+    }, [time, manifest, mapReady])
 
     // --- draw whatever came back -------------------------------------------
     useEffect(() => {
         const map = mapRef.current
-        if (!map) return
+        if (!map || !mapReady) return
         ;(map.getSource('route') as maplibregl.GeoJSONSource | undefined)?.setData(asFeature(drawnPlan?.route.geometry))
         ;(map.getSource('baseline') as maplibregl.GeoJSONSource | undefined)?.setData(asFeature(drawnPlan?.baseline.geometry))
-    }, [drawnPlan])
+    }, [drawnPlan, mapReady])
 
     // --- the building each end of the walk stands on -----------------------
     useEffect(() => {
         const map = mapRef.current
-        if (!map) return
+        if (!map || !mapReady) return
 
         // Only what is on screen and drawn can be asked about: this reads the
         // basemap's own building tiles rather than any data of ours, so a
@@ -285,37 +324,43 @@ function MapView() {
         // queried at z12 is the wrong shape once you have zoomed to z17.
         map.on('idle', paint)
         return () => { map.off('idle', paint) }
-    }, [points])
+    }, [points, mapReady])
 
     // --- 2D or 3D ----------------------------------------------------------
     useEffect(() => {
         const map = mapRef.current
         viewControlRef.current?.show(threeD)
         // The layers arrive with the style; until then it is already 2D.
-        if (!map || !map.getLayer('buildings-3d')) return
+        if (!map || !mapReady || !map.getLayer('buildings-3d')) return
 
         for (const id of THREE_D_LAYERS) {
             map.setLayoutProperty(id, 'visibility', threeD ? 'visible' : 'none')
         }
-        map.easeTo(threeD ? { pitch: THREE_D_PITCH } : { pitch: 0, bearing: 0 })
-    }, [threeD])
+        // Only a camera that is not already there moves. This also runs when
+        // the map first loads, in 2D, and an easeTo then would cancel the
+        // animation that frames a walk opened from a link.
+        const flat = map.getPitch() === 0 && map.getBearing() === 0
+        if (threeD ? map.getPitch() !== THREE_D_PITCH : !flat) {
+            map.easeTo(threeD ? { pitch: THREE_D_PITCH } : { pitch: 0, bearing: 0 })
+        }
+    }, [threeD, mapReady])
 
     // --- light the blocks from the sun --------------------------------------
     useEffect(() => {
         const map = mapRef.current
         // Only while 3D is on: nothing flat is lit, so in 2D this would be a
         // style change for nothing on every step of the slider.
-        if (!map || !threeD || !map.getLayer('buildings-3d')) return
+        if (!map || !mapReady || !threeD || !map.getLayer('buildings-3d')) return
         const timer = setTimeout(() => {
             map.setLight(sunLight(manifest ? sunPosition(manifest.date, time, CITY[0], CITY[1]) : null))
         }, DEBOUNCE_MS)
         return () => clearTimeout(timer)
-    }, [threeD, manifest, time])
+    }, [threeD, manifest, time, mapReady])
 
     // --- markers for the two clicked points --------------------------------
     useEffect(() => {
         const map = mapRef.current
-        if (!map) return
+        if (!map || !mapReady) return
 
         const markers = points.map(([lat, lon], index) => {
             // maplibre's default pin is a 27px SVG that matches nothing else on
@@ -333,7 +378,7 @@ function MapView() {
         })
 
         return () => markers.forEach(marker => marker.remove())
-    }, [points])
+    }, [points, mapReady])
 
     // --- build the map once it is known what to build --------------------
     useEffect(() => {
@@ -429,7 +474,13 @@ function MapView() {
 
         // The observer only fires on a *change*. If the box was already correct
         // when maplibre measured it wrong, nothing would ever wake it up.
-        map.once('load', () => map.resize())
+        map.once('load', () => {
+            map.resize()
+            setMapReady(true)
+            // A walk from a link is not on screen yet: nobody clicked it there.
+            if (shared.points.length === 2) frameWalk(map, shared.points)
+            else if (shared.points.length === 1) map.jumpTo({ center: [shared.points[0][1], shared.points[0][0]], zoom: SEARCH_ZOOM })
+        })
 
         return () => {
             placesController.abort()
@@ -438,9 +489,10 @@ function MapView() {
             map.remove()
             mapRef.current = null
             viewControlRef.current = null
+            setMapReady(false)
         }
     // Runs once: the manifest is fetched once, and neither outcome changes after.
-    }, [manifest, manifestError, initialTime])
+    }, [manifest, manifestError, initialTime, shared])
 
     return (
         <div className="app">
@@ -480,7 +532,10 @@ function MapView() {
                         next={points.length === 1 ? 'destination' : 'start'} />
                     <button className="btn" onClick={() => { setPoints([]); setPlaceNames({}); setLocated(null) }}
                         disabled={points.length === 0 && !locateNote}>Clear</button>
+                    <button className="btn" onClick={shareWalk} disabled={points.length < 2}
+                        title="Copy a link to this walk">Share</button>
                 </div>
+                {shareNote?.link === link && <div className="note note-info" role="status">{shareNote.text}</div>}
                 {locateNote && <div className={`note note-${locateNote.tone}`} role="status">{locateNote.text}</div>}
                 <DepartureControls time={time} times={times} mode={departure.mode} open={choosingTime}
                     onToggle={() => setChoosingTime(open => !open)} onPick={departure.pick}

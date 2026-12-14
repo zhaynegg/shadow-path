@@ -6,7 +6,7 @@ import {
     fetchDayScan, fetchPreference, fetchRoute, fetchShadowManifest,
     type DayPlan, type LatLon, type Preference, type RoutePlan, type ShadowManifest,
 } from '../api/client'
-import { WHOLE_HOURS, cityMinutes, nearestStamp, sliderTimes } from '../lib/stamps'
+import { WHOLE_HOURS, cityMinutes, nearestStamp, sliderTimes, toMinutes } from '../lib/stamps'
 
 // Dragging a slider crosses many values on the way to the one you want. Each
 // would re-plan a route on the server and re-point the shadow layer. Wait for
@@ -54,9 +54,12 @@ export function useManifest() {
  * The departure clock. "Now" follows the city's clock minute by minute; a
  * picked time stays put until the reader goes back to now.
  */
-export function useDepartureTime(manifest: ShadowManifest | null) {
-    const [time, setTime] = useState(() => nearestStamp(cityMinutes(), WHOLE_HOURS))
-    const [mode, setMode] = useState<'now' | 'planned'>('now')
+// `planned` is a departure fixed in advance, from a shared link. Without one the
+// clock follows the city's.
+export function useDepartureTime(manifest: ShadowManifest | null, planned: string | null = null) {
+    const [time, setTime] = useState(() => planned ?? nearestStamp(cityMinutes(), WHOLE_HOURS))
+    const [mode, setMode] = useState<'now' | 'planned'>(planned ? 'planned' : 'now')
+
 
     useEffect(() => {
         if (mode !== 'now') return
@@ -71,7 +74,13 @@ export function useDepartureTime(manifest: ShadowManifest | null) {
         setTime(chosen)
     }
 
-    return { time, mode, pick, followNow: () => setMode('now') }
+    // A linked time may be one this date has no stamp for: stamps are twenty
+    // minutes apart at dawn and an hour apart at noon, and the link may be from
+    // another season. Read it as the nearest stop the slider has. Derived, not
+    // stored, so it needs no effect; a stamp the slider has maps to itself.
+    const shown = manifest ? nearestStamp(toMinutes(time), sliderTimes(manifest)) : time
+
+    return { time: shown, mode, pick, followNow: () => setMode('now') }
 }
 
 /** The routing preference for this date and time, before any points are picked. */

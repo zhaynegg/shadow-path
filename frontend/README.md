@@ -37,6 +37,7 @@ src/
     geocode.ts            Place search over public/search-index.json
   lib/
     mapStyle.ts           Every map source and layer, and their drawing order
+    shareLink.ts          A walk written into the page address and read back
     sun.ts                The sun's position, for lighting the 3D view
     viewControl.ts        The 2D / 3D button
     stamps.ts             Shadow times and Astana's clock
@@ -59,5 +60,6 @@ public/
 - **Shadows are drawn under buildings.** A shadow polygon contains the building that cast it, so the order in `lib/mapStyle.ts` matters. `mapStyle.test.ts` checks it.
 - **Canopy opacity must match the backend.** `CANOPY_OPACITY` in `lib/mapStyle.ts` is the same factor as in `backend/src/backend/core/trees.py`. Change both or neither.
 - **The canopy credit is a licence requirement.** The Meta/WRI data is CC BY 4.0, so every source built from it carries `CANOPY_CREDIT`.
+- **The address is the walk.** `MapView` writes the walk into the URL hash with `history.replaceState`, so the Back button does not step through every click. Effects that draw on the map wait for `mapReady`, because a walk from a link is in state before the map exists.
 - **3D costs nothing until it is switched on.** The 3D layers start hidden, and MapLibre never fetches tiles for a source whose layers are all hidden. Keep new 3D-only layers in `THREE_D_LAYERS` so they follow the same rule.
 - **Bundling:** `vite.config.ts` puts MapLibre, React and other libraries in their own files, so a deploy that changes only app code doesn't make returning visitors download the map library again.

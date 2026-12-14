@@ -17,6 +17,7 @@ The shortest walk is not always the most comfortable one. Shadow Path combines a
 - **Optional departure planning:** the planner starts with Astana's current time. `Choose time` opens scheduling and a comparison of departures across the day.
 - **Interactive map:** tree crowns visible year-round, building shadows and seasonal tree shade, place search with Cyrillic and Latin aliases, map selection, and device location.
 - **Optional 3D view:** on desktop, the `3D` button tilts the map and raises each building to the height the shadow model used, lit from the sun's position at the chosen time. The 3D tiles are only downloaded once the view is switched on.
+- **Shareable walks:** the page address always holds the current walk (start, destination, place names and a chosen departure time), and the `Share` button copies it. Opening the link shows the same walk.
 - **Place icons:** cafés, shops, malls, hospitals, and other destinations, with custom Baiterek and Khan Shatyr illustrations. Clicking an icon selects a route endpoint; zoom levels and collision detection keep the map readable.
 - **Responsive interface:** a light map workspace on desktop and a compact planning sheet on mobile.
 
