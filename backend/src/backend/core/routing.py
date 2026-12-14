@@ -126,7 +126,7 @@ def endpoints(streets: Streets, origin, destination) -> tuple[int, int]:
         raise ValueError(
             "Those two points are the same street corner. Pick somewhere further apart."
         )
-    return streets.network.at[orig], streets.network.at[dest]
+    return streets.network.position(orig), streets.network.position(dest)
 
 
 def edge_weights(shade: np.ndarray, length: np.ndarray, alpha: float) -> np.ndarray:

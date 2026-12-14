@@ -28,34 +28,64 @@ class Network:
     attribute lookups than the search costs in arithmetic -- the same A*, over
     the same graph, runs in 2 ms here against networkx's 9 ms. Built once per
     process: it is a property of the graph alone, with no date and no sun in it.
+
+    The edges leaving node i are rows `first[i]` up to `first[i + 1]` of
+    `links` (destination, edge) and `spans` (metres): compressed sparse rows,
+    the layout scipy's sparse matrices use. This used to be a tuple of tuples,
+    one Python tuple and float per edge, and held 48 MB for Astana's 153k
+    edges. As arrays it is under 6 MB, which matters on a 512 MB server.
     """
 
-    # Per node, the edges leaving it as (destination, edge, metres). Tuples
-    # rather than a frame because this is read once per relaxation and the
-    # inner loop is the only thing here that is allowed to be ugly.
-    out: tuple[tuple[tuple[int, int, float], ...], ...]
+    first: list[int]
+    links: np.ndarray
+    spans: np.ndarray
     xs: np.ndarray
     ys: np.ndarray
     length: np.ndarray
     # osmnx's node ids are arbitrary integers; the search wants offsets.
-    at: dict[int, int]
+    # `ids[order]` is sorted, so an id is found by binary search instead of a
+    # dict of 50k boxed integers.
+    ids: np.ndarray
+    order: np.ndarray
+
+    def position(self, node) -> int:
+        """The offset of the osmnx node id `node`; KeyError if there is none."""
+        found = int(np.searchsorted(self.ids, node, sorter=self.order))
+        if found == len(self.ids) or self.ids[self.order[found]] != node:
+            raise KeyError(node)
+        return int(self.order[found])
 
 
 def flatten(edges, nodes) -> Network:
     """A Network from the two frames osmnx already hands out."""
-    at = {node: index for index, node in enumerate(nodes.index)}
+    # No dtype forced: osmnx ids are integers, but any ids that sort will do,
+    # and the tests' small graphs are lettered.
+    ids = nodes.index.to_numpy()
+    order = np.argsort(ids, kind="stable")
     length = edges["length"].to_numpy(dtype="float64")
 
-    leaving: list[list[tuple[int, int, float]]] = [[] for _ in at]
-    for position, (u, v, _) in enumerate(edges.index):
-        leaving[at[u]].append((at[v], position, length[position]))
+    # Every edge's two ends as offsets, then the edges grouped by where they
+    # start. A stable sort keeps each node's edges in their original order, so
+    # ties in the search break exactly as they did before.
+    pairs = edges.index.to_frame(index=False)
+    u = order[np.searchsorted(ids, pairs.iloc[:, 0].to_numpy(), sorter=order)]
+    v = order[np.searchsorted(ids, pairs.iloc[:, 1].to_numpy(), sorter=order)]
+    by_start = np.argsort(u, kind="stable")
+
+    first = np.zeros(len(ids) + 1, dtype="int64")
+    np.cumsum(np.bincount(u, minlength=len(ids)), out=first[1:])
 
     return Network(
-        out=tuple(tuple(row) for row in leaving),
+        # A list, not an array: it is read twice per node the search settles,
+        # and indexing a list hands back a ready Python int.
+        first=first.tolist(),
+        links=np.column_stack([v[by_start], by_start]).astype("int32"),
+        spans=length[by_start],
         xs=nodes["x"].to_numpy(dtype="float64"),
         ys=nodes["y"].to_numpy(dtype="float64"),
         length=length,
-        at=at,
+        ids=ids,
+        order=order,
     )
 
 
@@ -99,7 +129,8 @@ def walk(network: Network, weights: np.ndarray, stamp_of_minute: np.ndarray,
     stamps are spaced by, finest at dawn and dusk where an hour would be far too
     coarse. Where the approximation would hurt most, the buckets are narrowest.
     """
-    out, xs, ys = network.out, network.xs, network.ys
+    bounds, links, spans = network.first, network.links, network.spans
+    xs, ys = network.xs, network.ys
     goal_x, goal_y = xs[goal], ys[goal]
     dusk = len(stamp_of_minute) - 1
 
@@ -123,7 +154,10 @@ def walk(network: Network, weights: np.ndarray, stamp_of_minute: np.ndarray,
         settled.add(here)
 
         row = weights[stamp]
-        for onward, edge, span in out[node]:
+        # One slice and one tolist per settled node: Python ints and floats
+        # for the inner loop, made only for the edges actually looked at.
+        lo, hi = bounds[node], bounds[node + 1]
+        for (onward, edge), span in zip(links[lo:hi].tolist(), spans[lo:hi].tolist()):
             step = cost + float(row[edge])
             far = walked + span
 

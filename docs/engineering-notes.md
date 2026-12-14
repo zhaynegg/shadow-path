@@ -120,7 +120,7 @@ With a complete daily score bundle, routing follows the changing shadow table. I
 
 The OSMnx/NetworkX graph is useful for preparation, but the request path needs adjacency, lengths, node coordinates, and the shapes of the chosen route.
 
-[`streets.py`](../backend/src/backend/core/streets.py) stores those inputs as Parquet tables and a NumPy coordinate buffer with offsets. The search uses compact arrays. Only the selected edges are converted into route geometry, avoiding a persistent geometry object for every street edge.
+[`streets.py`](../backend/src/backend/core/streets.py) stores those inputs as Parquet tables and a NumPy coordinate buffer with offsets. The search's adjacency is in compressed sparse rows ([`search.py`](../backend/src/backend/core/search.py)): one offset per node into shared arrays of destinations, edge numbers and lengths. It replaced a tuple of tuples, one Python object per edge, and went from 48 MB to 5 MB for the city's 153k edges. The median search slowed from about 16 to 17 ms, and the routes it returns were checked to be identical. Only the selected edges are converted into route geometry, avoiding a persistent geometry object for every street edge.
 
 Street data is cached per process. A second Uvicorn worker would hold another copy, so the deployment uses one worker. Runtime score caches and accepted date ranges are bounded. Previous local latency and memory measurements are not presented as current guarantees; a reproducible benchmark suite remains useful future work.
 
